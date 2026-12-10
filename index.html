@@ -1,0 +1,2729 @@
+<!DOCTYPE html>
+<html lang="id" class="antialiased">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Performance Tracker by DemiG0D</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Inter Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- jsPDF & AutoTable untuk Export PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(161, 161, 170, 0.35);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(161, 161, 170, 0.55);
+        }
+    </style>
+</head>
+<body class="bg-zinc-50 text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100 min-h-screen transition-colors duration-200 selection:bg-zinc-900 selection:text-white dark:selection:bg-zinc-100 dark:selection:text-zinc-900">
+
+    <!-- Header Utama Minimalis -->
+    <header class="sticky top-0 z-30 bg-white/85 dark:bg-zinc-950/85 backdrop-blur-md border-b border-zinc-200/80 dark:border-zinc-800/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+            <!-- Judul & Navigasi Tab Utama -->
+            <div class="flex items-center gap-4 sm:gap-6 min-w-0">
+                <h1 class="text-sm sm:text-base font-semibold tracking-tight text-zinc-900 dark:text-zinc-100 truncate">
+                    Performance Tracker <span class="font-normal text-zinc-500 dark:text-zinc-400">by DemiG0D</span>
+                </h1>
+
+                <!-- Switcher Journal | Summary -->
+                <nav class="flex items-center p-1 rounded-xl bg-zinc-100 dark:bg-zinc-900 border border-zinc-200/70 dark:border-zinc-800">
+                    <button id="nav-journal" type="button" onclick="switchMainView('journal')" class="px-3 py-1.5 text-xs font-medium rounded-lg transition-all bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 shadow-xs">
+                        Journal
+                    </button>
+                    <button id="nav-summary" type="button" onclick="switchMainView('summary')" class="px-3 py-1.5 text-xs font-medium rounded-lg transition-all text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100">
+                        Summary
+                    </button>
+                </nav>
+            </div>
+
+            <!-- Aksi Kanan: Kalkulator, Dropdown Data, Dark Mode -->
+            <div class="flex items-center gap-2">
+                <!-- Tombol Kalkulator Minimalis dengan Nama & Logo -->
+                <button type="button" onclick="openCalcModal()" aria-label="Risk & R:R Calculator" title="Risk per Trade & R:R Calculator" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition text-xs font-medium">
+                    <svg class="w-4 h-4 text-zinc-500 dark:text-zinc-400" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                        <rect x="4" y="2.5" width="16" height="19" rx="2.5"/>
+                        <path stroke-linecap="round" d="M8 7h8M8 11.5h1.5m3 0H14m2 0h.01M8 15h1.5m3 0H14m2 0h.01M8 18.5h1.5m3 0H14m2 0h.01"/>
+                    </svg>
+                    <span>Calculator</span>
+                </button>
+
+                <!-- Dropdown Menu Data -->
+                <div class="relative" id="data-menu-container">
+                    <button type="button" onclick="toggleDataMenu(event)" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800/80 transition">
+                        <span>Data</span>
+                        <svg class="w-3.5 h-3.5 text-zinc-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/></svg>
+                    </button>
+                    <div id="data-menu-dropdown" class="hidden absolute right-0 mt-2 w-48 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-lg py-1.5 z-40">
+                        <button type="button" onclick="exportPDF(); closeDataMenu();" class="w-full px-3.5 py-2 text-left text-xs text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center gap-2.5">
+                            <svg class="w-4 h-4 text-rose-500" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"/></svg>
+                            <span>Export PDF</span>
+                        </button>
+                        <button type="button" onclick="exportCSV(); closeDataMenu();" class="w-full px-3.5 py-2 text-left text-xs text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center gap-2.5">
+                            <svg class="w-4 h-4 text-emerald-500" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/></svg>
+                            <span>Export CSV</span>
+                        </button>
+                        <label class="w-full px-3.5 py-2 text-left text-xs text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center gap-2.5 cursor-pointer">
+                            <svg class="w-4 h-4 text-sky-500" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"/></svg>
+                            <span>Import CSV</span>
+                            <input type="file" id="csv-import-input" accept=".csv" class="hidden" onchange="importCSV(event); closeDataMenu();">
+                        </label>
+                        <div class="my-1 border-t border-zinc-100 dark:border-zinc-800"></div>
+                        <button type="button" onclick="loadSampleData(); closeDataMenu();" class="w-full px-3.5 py-2 text-left text-xs text-zinc-500 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center gap-2.5">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99"/></svg>
+                            <span>Isi Data Contoh</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Theme Toggle -->
+                <button type="button" onclick="toggleTheme()" aria-label="Toggle Dark Mode" class="p-2 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition">
+                    <svg id="icon-sun" class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z"/></svg>
+                    <svg id="icon-moon" class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z"/></svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Kontainer Utama -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-24 space-y-6">
+
+        <!-- Bar Filter Global & Saldo Awal -->
+        <section class="bg-white dark:bg-zinc-900/80 border border-zinc-200/80 dark:border-zinc-800/80 rounded-2xl p-4 space-y-3">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                <!-- Saldo Awal & Saldo Akhir -->
+                <div class="flex flex-wrap items-center gap-3 sm:gap-5">
+                    <div class="flex items-center gap-2 bg-zinc-50 dark:bg-zinc-950/70 border border-zinc-200/80 dark:border-zinc-800 rounded-xl px-3 py-1.5">
+                        <span class="text-[11px] font-medium text-zinc-500 dark:text-zinc-400">Saldo Awal</span>
+                        <span class="text-xs font-semibold text-zinc-400">$</span>
+                        <input type="number" id="initial-capital-input" step="any" min="0" value="1000" onchange="updateInitialCapital(this.value)" class="w-24 bg-transparent text-xs font-semibold text-zinc-900 dark:text-zinc-100 focus:outline-none">
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-[11px] text-zinc-500 dark:text-zinc-400">Saldo Akhir:</span>
+                        <span id="header-current-balance" class="text-xs font-semibold text-zinc-900 dark:text-zinc-100">$1,000.00</span>
+                        <span id="header-account-growth" class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300">0.00%</span>
+                    </div>
+                </div>
+
+                <!-- Pencarian & Toggle Filter Lanjutan -->
+                <div class="flex items-center gap-2">
+                    <div class="relative flex-1 sm:w-56">
+                        <svg class="w-3.5 h-3.5 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/></svg>
+                        <input type="text" id="filter-search" oninput="refreshAll()" placeholder="Cari pair atau catatan..." class="w-full pl-8 pr-3 py-1.5 text-xs rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus:border-zinc-400 dark:focus:border-zinc-600">
+                    </div>
+                    <button type="button" onclick="toggleAdvancedFilters()" id="btn-toggle-filters" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 6h9.75M10.5 6a1.5 1.5 0 11-3 0m3 0a1.5 1.5 0 10-3 0M3.75 6H7.5m3 12h9.75m-9.75 0a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m-3.75 0H7.5m9-6h3.75m-3.75 0a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m-9.75 0h9.75"/></svg>
+                        <span>Filter</span>
+                        <span id="active-filter-badge" class="hidden w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Panel Filter Lanjutan (Collapsible) -->
+            <div id="advanced-filters-panel" class="hidden pt-3 border-t border-zinc-100 dark:border-zinc-800/80 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+                <div>
+                    <label class="block text-[10px] font-medium text-zinc-400 mb-1">Direction</label>
+                    <select id="filter-direction" onchange="refreshAll()" class="w-full px-2.5 py-1.5 text-xs rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-zinc-800 dark:text-zinc-200 focus:outline-none">
+                        <option value="ALL">Semua Direction</option>
+                        <option value="Long">Long</option>
+                        <option value="Short">Short</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-[10px] font-medium text-zinc-400 mb-1">Type</label>
+                    <select id="filter-type" onchange="refreshAll()" class="w-full px-2.5 py-1.5 text-xs rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-zinc-800 dark:text-zinc-200 focus:outline-none">
+                        <option value="ALL">Semua Type</option>
+                        <option value="Reversal">Reversal</option>
+                        <option value="Continuation">Continuation</option>
+                        <option value="Retracement">Retracement</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-[10px] font-medium text-zinc-400 mb-1">Emotion</label>
+                    <select id="filter-emotion" onchange="refreshAll()" class="w-full px-2.5 py-1.5 text-xs rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-zinc-800 dark:text-zinc-200 focus:outline-none">
+                        <option value="ALL">Semua Emotion</option>
+                        <option value="Calm">Calm</option>
+                        <option value="Confident">Confident</option>
+                        <option value="FOMO">FOMO</option>
+                        <option value="Greedy">Greedy</option>
+                        <option value="Fearful">Fearful</option>
+                        <option value="Revenge">Revenge</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-[10px] font-medium text-zinc-400 mb-1">Hasil</label>
+                    <select id="filter-outcome" onchange="refreshAll()" class="w-full px-2.5 py-1.5 text-xs rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-zinc-800 dark:text-zinc-200 focus:outline-none">
+                        <option value="ALL">Semua Hasil</option>
+                        <option value="WIN">Win (Profit)</option>
+                        <option value="LOSS">Loss</option>
+                        <option value="BE">Breakeven</option>
+                        <option value="OPEN">Active / Open</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-[10px] font-medium text-zinc-400 mb-1">Dari Tanggal</label>
+                    <input type="date" id="filter-date-from" onchange="refreshAll()" class="w-full px-2.5 py-1.5 text-xs rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-zinc-800 dark:text-zinc-200 focus:outline-none">
+                </div>
+                <div class="flex flex-col justify-between">
+                    <div>
+                        <label class="block text-[10px] font-medium text-zinc-400 mb-1">Sampai Tanggal</label>
+                        <input type="date" id="filter-date-to" onchange="refreshAll()" class="w-full px-2.5 py-1.5 text-xs rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-zinc-800 dark:text-zinc-200 focus:outline-none">
+                    </div>
+                </div>
+                <div class="col-span-2 sm:col-span-3 lg:col-span-6 flex justify-end">
+                    <button type="button" onclick="resetFilters()" class="text-[11px] font-medium text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-200 underline underline-offset-2">
+                        Reset Semua Filter
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== VIEW 1: JOURNAL ==================== -->
+        <div id="view-journal" class="space-y-5">
+            <!-- Mini Summary Bar Khusus Journal -->
+            <div class="grid grid-cols-3 gap-3">
+                <div class="bg-white dark:bg-zinc-900/80 border border-zinc-200/80 dark:border-zinc-800/80 rounded-2xl px-4 py-3">
+                    <p class="text-[11px] text-zinc-500 dark:text-zinc-400">Total Entri</p>
+                    <p id="journal-stat-total" class="text-base sm:text-lg font-semibold mt-0.5">0</p>
+                </div>
+                <button type="button" onclick="toggleQuickActiveFilter()" title="Klik untuk filter posisi yang End Date-nya belum diisi" class="text-left bg-white dark:bg-zinc-900/80 border border-zinc-200/80 dark:border-zinc-800/80 hover:border-amber-400/70 dark:hover:border-amber-500/60 rounded-2xl px-4 py-3 transition">
+                    <div class="flex items-center justify-between gap-1">
+                        <p class="text-[11px] text-zinc-500 dark:text-zinc-400">Posisi Aktif</p>
+                        <span class="text-[10px] text-amber-600/80 dark:text-amber-400/80">Tanpa End Date</span>
+                    </div>
+                    <p id="journal-stat-active" class="text-base sm:text-lg font-semibold text-amber-600 dark:text-amber-400 mt-0.5">0</p>
+                </button>
+                <div class="bg-white dark:bg-zinc-900/80 border border-zinc-200/80 dark:border-zinc-800/80 rounded-2xl px-4 py-3">
+                    <p class="text-[11px] text-zinc-500 dark:text-zinc-400">Journal Net PnL</p>
+                    <p id="journal-stat-pnl" class="text-base sm:text-lg font-semibold mt-0.5">$0.00</p>
+                </div>
+            </div>
+
+            <!-- Panel Riwayat Trade -->
+            <section class="bg-white dark:bg-zinc-900/80 border border-zinc-200/80 dark:border-zinc-800/80 rounded-2xl overflow-hidden">
+                <div class="px-4 sm:px-5 py-3.5 border-b border-zinc-100 dark:border-zinc-800/80 flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2.5">
+                        <h2 class="text-sm font-semibold text-zinc-900 dark:text-zinc-100">Riwayat Trade</h2>
+                        <span id="table-count-badge" class="text-[11px] px-2 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400">0 trade</span>
+                    </div>
+
+                    <!-- Bulk Delete Toolbar -->
+                    <div id="bulk-action-bar" class="hidden items-center gap-2">
+                        <span id="selected-count-label" class="text-xs font-medium text-zinc-600 dark:text-zinc-300">0 dipilih</span>
+                        <button type="button" onclick="deleteSelectedTrades()" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-rose-600 text-white hover:bg-rose-700 transition">
+                            Hapus Terpilih
+                        </button>
+                        <button type="button" onclick="clearSelection()" class="px-2.5 py-1 rounded-lg text-xs font-medium border border-zinc-200 dark:border-zinc-700 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition">
+                            Batal
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Tabel Riwayat -->
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="border-b border-zinc-100 dark:border-zinc-800/80 text-[11px] font-medium text-zinc-400 uppercase tracking-wider bg-zinc-50/60 dark:bg-zinc-950/40">
+                                <th class="py-3 pl-4 pr-2 w-8">
+                                    <input type="checkbox" id="select-all-checkbox" onchange="toggleSelectAll(this.checked)" class="rounded border-zinc-300 dark:border-zinc-700 text-zinc-900 focus:ring-0 cursor-pointer">
+                                </th>
+                                <th class="py-3 px-3">Waktu</th>
+                                <th class="py-3 px-3">Pair</th>
+                                <th class="py-3 px-3">Setup</th>
+                                <th class="py-3 px-3">Type</th>
+                                <th class="py-3 px-3">Size / Lev</th>
+                                <th class="py-3 px-3">Entry / SL / TP</th>
+                                <th class="py-3 px-3">R:R / R</th>
+                                <th class="py-3 px-3 text-right">PnL / ROI</th>
+                                <th class="py-3 px-3">Emotion</th>
+                                <th class="py-3 px-3">Notes</th>
+                                <th class="py-3 pl-3 pr-4 text-right">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="trades-table-body" class="divide-y divide-zinc-100 dark:divide-zinc-800/70 text-xs">
+                            <!-- Diisi via JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Empty State -->
+                <div id="empty-state" class="hidden py-14 px-4 text-center">
+                    <p class="text-sm font-medium text-zinc-700 dark:text-zinc-300">Belum ada data trade</p>
+                    <p class="text-xs text-zinc-400 mt-1">Mulai catat posisi pertama Anda atau ubah filter pencarian.</p>
+                    <button type="button" onclick="openTradeModal()" class="mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-medium bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 hover:opacity-90 transition">
+                        + Catat Trade Baru
+                    </button>
+                </div>
+            </section>
+        </div>
+
+        <!-- ==================== VIEW 2: SUMMARY ==================== -->
+        <div id="view-summary" class="hidden space-y-6">
+            <!-- 1. KPI Utama (6 Kartu Minimalis) -->
+            <section class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
+                <div class="bg-white dark:bg-zinc-900/80 border border-zinc-200/80 dark:border-zinc-800/80 rounded-2xl p-4">
+                    <p class="text-[11px] text-zinc-500 dark:text-zinc-400">Net PnL</p>
+                    <p id="kpi-net-pnl" class="text-lg font-semibold mt-1">$0.00</p>
+                    <p id="kpi-total-roi" class="text-[11px] text-zinc-400 mt-0.5">ROI 0.00%</p>
+                </div>
+                <div class="bg-white dark:bg-zinc-900/80 border border-zinc-200/80 dark:border-zinc-800/80 rounded-2xl p-4">
+                    <p class="text-[11px] text-zinc-500 dark:text-zinc-400">Win Rate</p>
+                    <p id="kpi-win-rate" class="text-lg font-semibold mt-1">0.0%</p>
+                    <p id="kpi-win-loss-count" class="text-[11px] text-zinc-400 mt-0.5">0W / 0L (0 sample)</p>
+                </div>
+                <div class="bg-white dark:bg-zinc-900/80 border border-zinc-200/80 dark:border-zinc-800/80 rounded-2xl p-4">
+                    <p class="text-[11px] text-zinc-500 dark:text-zinc-400">Profit Factor</p>
+                    <p id="kpi-profit-factor" class="text-lg font-semibold mt-1">0.00</p>
+                    <p id="kpi-pf-status" class="text-[11px] text-zinc-400 mt-0.5">-</p>
+                </div>
+                <div class="bg-white dark:bg-zinc-900/80 border border-zinc-200/80 dark:border-zinc-800/80 rounded-2xl p-4">
+                    <p class="text-[11px] text-zinc-500 dark:text-zinc-400">Expectancy (EV)</p>
+                    <p id="kpi-expectancy" class="text-lg font-semibold mt-1">$0.00</p>
+                    <p id="kpi-avg-r" class="text-[11px] text-zinc-400 mt-0.5">Avg 0.00R / trade</p>
+                </div>
+                <div class="bg-white dark:bg-zinc-900/80 border border-zinc-200/80 dark:border-zinc-800/80 rounded-2xl p-4">
+                    <p class="text-[11px] text-zinc-500 dark:text-zinc-400">Planned vs Realized R:R</p>
+                    <p id="kpi-rr-compare" class="text-lg font-semibold mt-1">0.00 : 0.00</p>
+                    <p class="text-[11px] text-zinc-400 mt-0.5">Plan R:R vs Realisasi</p>
+                </div>
+                <div class="bg-white dark:bg-zinc-900/80 border border-zinc-200/80 dark:border-zinc-800/80 rounded-2xl p-4">
+                    <p class="text-[11px] text-zinc-500 dark:text-zinc-400">Best / Worst Trade</p>
+                    <p id="kpi-best-trade" class="text-sm font-semibold text-emerald-600 dark:text-emerald-400 mt-1">+$0.00</p>
+                    <p id="kpi-worst-trade" class="text-xs font-medium text-rose-600 dark:text-rose-400 mt-0.5">-$0.00</p>
+                </div>
+            </section>
+
+            <!-- 2. Metrik Konsistensi, Durasi & Risiko Lanjutan -->
+            <section class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                <div class="bg-white dark:bg-zinc-900/80 border border-zinc-200/80 dark:border-zinc-800/80 rounded-2xl p-4">
+                    <p class="text-[11px] text-zinc-500 dark:text-zinc-400">Max Win / Loss Streak</p>
+                    <p id="edge-max-streak" class="text-base font-semibold mt-1">0W / 0L</p>
+                    <p id="edge-current-streak" class="text-[11px] text-zinc-400 mt-0.5">Current: -</p>
+                </div>
+                <div class="bg-white dark:bg-zinc-900/80 border border-zinc-200/80 dark:border-zinc-800/80 rounded-2xl p-4">
+                    <p class="text-[11px] text-zinc-500 dark:text-zinc-400">Avg Holding (Win vs Loss)</p>
+                    <p id="edge-hold-win" class="text-sm font-semibold text-emerald-600 dark:text-emerald-400 mt-1">Win: -</p>
+                    <p id="edge-hold-loss" class="text-xs text-rose-600 dark:text-rose-400 mt-0.5">Loss: -</p>
+                </div>
+                <div class="bg-white dark:bg-zinc-900/80 border border-zinc-200/80 dark:border-zinc-800/80 rounded-2xl p-4">
+                    <p class="text-[11px] text-zinc-500 dark:text-zinc-400">Max Drawdown</p>
+                    <p id="edge-max-dd" class="text-base font-semibold text-rose-600 dark:text-rose-400 mt-1">$0.00 (0.0%)</p>
+                    <p class="text-[11px] text-zinc-400 mt-0.5">Peak-to-trough</p>
+                </div>
+                <div class="bg-white dark:bg-zinc-900/80 border border-zinc-200/80 dark:border-zinc-800/80 rounded-2xl p-4">
+                    <p class="text-[11px] text-zinc-500 dark:text-zinc-400">Avg Risk per Trade</p>
+                    <p id="edge-avg-risk" class="text-base font-semibold mt-1">$0.00</p>
+                    <p id="edge-avg-risk-pct" class="text-[11px] text-zinc-400 mt-0.5">0.00% dari saldo awal</p>
+                </div>
+            </section>
+
+            <!-- 3. Visualisasi Utama (Equity Curve / PnL Calendar) & Breakdown -->
+            <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                <!-- Kartu Kiri (7 kolom): Equity Curve & PnL Calendar -->
+                <div class="lg:col-span-7 bg-white dark:bg-zinc-900/80 border border-zinc-200/80 dark:border-zinc-800/80 rounded-2xl p-4 sm:p-5 flex flex-col justify-between">
+                    <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                        <div>
+                            <h3 id="viz-card-title" class="text-sm font-semibold text-zinc-900 dark:text-zinc-100">Equity Curve</h3>
+                            <p id="viz-card-subtitle" class="text-[11px] text-zinc-400">Pertumbuhan saldo & drawdown kumulatif</p>
+                        </div>
+
+                        <div class="flex items-center gap-2">
+                            <span id="chart-dd-badge" class="text-[11px] font-medium px-2.5 py-1 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300">
+                                Max DD: $0.00
+                            </span>
+                            <!-- Switcher Equity Curve | Calendar PnL -->
+                            <div class="flex items-center p-1 rounded-xl bg-zinc-100 dark:bg-zinc-950 border border-zinc-200/70 dark:border-zinc-800">
+                                <button id="viz-mode-equity" type="button" onclick="setSummaryVizMode('equity')" class="px-2.5 py-1 text-[11px] font-medium rounded-lg transition bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 shadow-xs">
+                                    Equity Curve
+                                </button>
+                                <button id="viz-mode-calendar" type="button" onclick="setSummaryVizMode('calendar')" class="px-2.5 py-1 text-[11px] font-medium rounded-lg transition text-zinc-500 dark:text-zinc-400 hover:text-zinc-800 dark:hover:text-zinc-200">
+                                    Calendar PnL
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Panel A: Equity Curve Canvas -->
+                    <div id="viz-panel-equity" class="w-full h-64 sm:h-72 relative">
+                        <canvas id="equity-chart-canvas" class="w-full h-full block"></canvas>
+                    </div>
+
+                    <!-- Panel B: PnL Calendar -->
+                    <div id="viz-panel-calendar" class="hidden space-y-3">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-1.5">
+                                <button type="button" onclick="changeCalendarMonth(-1)" class="p-1.5 rounded-lg border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-600 dark:text-zinc-300">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5"/></svg>
+                                </button>
+                                <span id="calendar-month-label" class="text-xs font-semibold px-2 min-w-[120px] text-center">Desember 2026</span>
+                                <button type="button" onclick="changeCalendarMonth(1)" class="p-1.5 rounded-lg border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-600 dark:text-zinc-300">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5"/></svg>
+                                </button>
+                            </div>
+                            <div class="text-right">
+                                <span id="calendar-month-pnl" class="text-xs font-semibold">$0.00</span>
+                                <span id="calendar-active-days" class="text-[11px] text-zinc-400 ml-2">0 hari aktif</span>
+                            </div>
+                        </div>
+
+                        <!-- Header Hari -->
+                        <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-medium text-zinc-400">
+                            <div>Min</div><div>Sen</div><div>Sel</div><div>Rab</div><div>Kam</div><div>Jum</div><div>Sab</div>
+                        </div>
+
+                        <!-- Grid Tanggal -->
+                        <div id="calendar-days-grid" class="grid grid-cols-7 gap-1.5">
+                            <!-- Diisi via JavaScript -->
+                        </div>
+
+                        <!-- Detail Trade Tanggal Terpilih -->
+                        <div id="calendar-day-detail" class="hidden pt-2.5 border-t border-zinc-100 dark:border-zinc-800/80 space-y-1.5">
+                            <div class="flex items-center justify-between">
+                                <span id="calendar-selected-date-title" class="text-xs font-semibold">Detail Tanggal</span>
+                                <button type="button" onclick="document.getElementById('calendar-day-detail').classList.add('hidden')" class="text-[11px] text-zinc-400 hover:text-zinc-600">Tutup</button>
+                            </div>
+                            <div id="calendar-selected-trades-list" class="space-y-1 max-h-32 overflow-y-auto text-xs"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Kartu Kanan (5 kolom): Performance Breakdown -->
+                <div class="lg:col-span-5 bg-white dark:bg-zinc-900/80 border border-zinc-200/80 dark:border-zinc-800/80 rounded-2xl p-4 sm:p-5 flex flex-col">
+                    <div class="flex items-center justify-between gap-2 mb-3">
+                        <h3 class="text-sm font-semibold text-zinc-900 dark:text-zinc-100">Breakdown</h3>
+                        <div class="flex flex-wrap gap-1">
+                            <button type="button" onclick="setBreakdownTab('pair')" data-bd-tab="pair" class="bd-tab-btn px-2 py-1 text-[11px] font-medium rounded-lg bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900">Pair</button>
+                            <button type="button" onclick="setBreakdownTab('type')" data-bd-tab="type" class="bd-tab-btn px-2 py-1 text-[11px] font-medium rounded-lg text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800">Type</button>
+                            <button type="button" onclick="setBreakdownTab('direction')" data-bd-tab="direction" class="bd-tab-btn px-2 py-1 text-[11px] font-medium rounded-lg text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800">Dir</button>
+                            <button type="button" onclick="setBreakdownTab('emotion')" data-bd-tab="emotion" class="bd-tab-btn px-2 py-1 text-[11px] font-medium rounded-lg text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800">Emotion</button>
+                            <button type="button" onclick="setBreakdownTab('session')" data-bd-tab="session" class="bd-tab-btn px-2 py-1 text-[11px] font-medium rounded-lg text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800">Sesi</button>
+                            <button type="button" onclick="setBreakdownTab('day')" data-bd-tab="day" class="bd-tab-btn px-2 py-1 text-[11px] font-medium rounded-lg text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800">Hari</button>
+                        </div>
+                    </div>
+
+                    <div id="breakdown-list" class="space-y-2.5 overflow-y-auto max-h-72 pr-1">
+                        <!-- Diisi via JavaScript -->
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Floating Action Button (Mobile & Quick Access) -->
+    <button type="button" onclick="openTradeModal()" title="Catat Trade Baru (Shortcut: N)" class="fixed bottom-5 right-5 z-30 inline-flex items-center gap-2 px-4 py-3 rounded-full bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 shadow-lg hover:scale-[1.02] active:scale-[0.98] transition text-xs font-semibold">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
+        <span>Catat Trade</span>
+    </button>
+
+    <!-- Modal Catat / Edit Trade -->
+    <div id="trade-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
+        <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl w-full max-w-xl max-h-[90vh] overflow-y-auto shadow-2xl">
+            <div class="px-5 py-4 border-b border-zinc-100 dark:border-zinc-800 flex items-center justify-between sticky top-0 bg-white dark:bg-zinc-900 z-10">
+                <h3 id="modal-title" class="text-sm font-semibold text-zinc-900 dark:text-zinc-100">Catat Trade Baru</h3>
+                <button type="button" onclick="closeTradeModal()" class="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+
+            <form id="trade-form" onsubmit="handleTradeSubmit(event)" class="p-5 space-y-4 text-xs">
+                <input type="hidden" id="trade-id">
+
+                <!-- Baris 1: Entry Date & End Date -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-[11px] font-medium text-zinc-500 dark:text-zinc-400 mb-1">Entry Date *</label>
+                        <input type="datetime-local" id="entryDate" required class="w-full px-3 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 focus:outline-none focus:border-zinc-400">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-medium text-zinc-500 dark:text-zinc-400 mb-1">End Date <span class="text-zinc-400">(opsional jika masih open)</span></label>
+                        <input type="datetime-local" id="endDate" class="w-full px-3 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 focus:outline-none focus:border-zinc-400">
+                    </div>
+                </div>
+
+                <!-- Baris 2: Pair, Direction, Type -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                        <label class="block text-[11px] font-medium text-zinc-500 dark:text-zinc-400 mb-1">Pair *</label>
+                        <input type="text" id="pair" required placeholder="BTCUSDT" class="w-full px-3 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 uppercase focus:outline-none focus:border-zinc-400">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-medium text-zinc-500 dark:text-zinc-400 mb-1">Direction *</label>
+                        <select id="direction" oninput="updateLiveCalculations()" class="w-full px-3 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 focus:outline-none">
+                            <option value="Long">Long</option>
+                            <option value="Short">Short</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-medium text-zinc-500 dark:text-zinc-400 mb-1">Type *</label>
+                        <select id="tradeType" class="w-full px-3 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 focus:outline-none">
+                            <option value="Reversal">Reversal</option>
+                            <option value="Continuation">Continuation</option>
+                            <option value="Retracement">Retracement</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Baris 3: Order Size (Margin) & Leverage -->
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-[11px] font-medium text-zinc-500 dark:text-zinc-400 mb-1">Order Size / Margin (USDT) *</label>
+                        <input type="number" id="orderSize" step="any" min="0" required placeholder="100" oninput="updateLiveCalculations()" class="w-full px-3 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-medium text-zinc-500 dark:text-zinc-400 mb-1">Leverage (x) *</label>
+                        <input type="number" id="leverage" step="any" min="1" required value="10" oninput="updateLiveCalculations()" class="w-full px-3 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 focus:outline-none">
+                    </div>
+                </div>
+
+                <!-- Baris 4: Entry Price, Stop Loss, Take Profit -->
+                <div class="grid grid-cols-3 gap-3">
+                    <div>
+                        <label class="block text-[11px] font-medium text-zinc-500 dark:text-zinc-400 mb-1">Entry Price *</label>
+                        <input type="number" id="entryPrice" step="any" min="0" required placeholder="65000" oninput="updateLiveCalculations()" class="w-full px-3 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-medium text-zinc-500 dark:text-zinc-400 mb-1">Stop Loss *</label>
+                        <input type="number" id="stopLoss" step="any" min="0" required placeholder="64200" oninput="updateLiveCalculations()" class="w-full px-3 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-medium text-zinc-500 dark:text-zinc-400 mb-1">Take Profit *</label>
+                        <input type="number" id="takeProfit" step="any" min="0" required placeholder="67000" oninput="updateLiveCalculations()" class="w-full px-3 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 focus:outline-none">
+                    </div>
+                </div>
+
+                <!-- Baris 5: Result PnL & Emotion -->
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-[11px] font-medium text-zinc-500 dark:text-zinc-400 mb-1">Result PnL (USDT) <span class="text-zinc-400">(kosongkan jika open)</span></label>
+                        <input type="number" id="resultPnl" step="any" placeholder="Contoh: 45.5 atau -20" oninput="updateLiveCalculations()" class="w-full px-3 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-medium text-zinc-500 dark:text-zinc-400 mb-1">Emotion *</label>
+                        <select id="emotion" class="w-full px-3 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 focus:outline-none">
+                            <option value="Calm">Calm</option>
+                            <option value="Confident">Confident</option>
+                            <option value="FOMO">FOMO</option>
+                            <option value="Greedy">Greedy</option>
+                            <option value="Fearful">Fearful</option>
+                            <option value="Revenge">Revenge</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Live Preview Kalkulasi Otomatis -->
+                <div id="live-calc-preview" class="rounded-xl bg-zinc-50 dark:bg-zinc-950/80 border border-zinc-200/80 dark:border-zinc-800 p-3 grid grid-cols-4 gap-2 text-center">
+                    <div>
+                        <p class="text-[10px] text-zinc-400">Position Size</p>
+                        <p id="prev-pos-size" class="text-xs font-semibold mt-0.5">$0.00</p>
+                    </div>
+                    <div>
+                        <p class="text-[10px] text-zinc-400">Est. Risk (1R)</p>
+                        <p id="prev-risk-usd" class="text-xs font-semibold text-rose-500 mt-0.5">$0.00</p>
+                    </div>
+                    <div>
+                        <p class="text-[10px] text-zinc-400">Planned R:R</p>
+                        <p id="prev-rr" class="text-xs font-semibold mt-0.5">0.00</p>
+                    </div>
+                    <div>
+                        <p class="text-[10px] text-zinc-400">Realized R</p>
+                        <p id="prev-realized" class="text-xs font-semibold mt-0.5">-</p>
+                    </div>
+                </div>
+
+                <!-- Notes -->
+                <div>
+                    <label class="block text-[11px] font-medium text-zinc-500 dark:text-zinc-400 mb-1">Notes / Evaluasi</label>
+                    <textarea id="notes" rows="2" placeholder="Alasan entry, konfirmasi, atau pelajaran dari trade ini..." class="w-full px-3 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 focus:outline-none"></textarea>
+                </div>
+
+                <!-- Tombol Submit -->
+                <div class="pt-2 flex items-center justify-end gap-2">
+                    <button type="button" onclick="closeTradeModal()" class="px-4 py-2 rounded-xl text-xs font-medium border border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800">
+                        Batal
+                    </button>
+                    <button type="submit" class="px-5 py-2 rounded-xl text-xs font-semibold bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 hover:opacity-90 transition">
+                        Simpan Trade
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Notification dengan Dukungan Undo -->
+    <div id="toast-container" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden">
+        <div class="flex items-center gap-3 px-4 py-2.5 rounded-2xl bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 shadow-xl text-xs font-medium">
+            <span id="toast-message">Pesan notifikasi</span>
+            <button id="toast-undo-btn" type="button" onclick="undoLastDelete()" class="hidden px-2.5 py-1 rounded-lg bg-amber-500 text-zinc-950 font-semibold hover:bg-amber-400 transition">
+                Undo
+            </button>
+        </div>
+    </div>
+
+    <!-- Modal Risk per Trade & R:R Calculator -->
+    <div id="calc-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/50 backdrop-blur-xs">
+        <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl w-full max-w-4xl max-h-[92vh] overflow-y-auto shadow-2xl">
+            <!-- Header Modal Kalkulator -->
+            <div class="px-5 py-4 border-b border-zinc-100 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-2 sticky top-0 bg-white/95 dark:bg-zinc-900/95 backdrop-blur-xs z-10">
+                <div>
+                    <div class="flex items-center gap-1.5">
+                        <span class="text-[10px] font-mono uppercase tracking-widest text-zinc-400">Trade Management Tool</span>
+                        <span class="text-zinc-300 dark:text-zinc-700">•</span>
+                        <span class="text-[10px] font-mono text-zinc-500">by DemiG0D</span>
+                    </div>
+                    <h3 class="text-sm font-semibold text-zinc-900 dark:text-zinc-100">Risk per Trade & R:R Calculator</h3>
+                </div>
+                <div class="flex items-center gap-1.5">
+                    <button type="button" onclick="applyCalcToTradeModal()" class="px-3 py-1.5 rounded-xl text-xs font-medium bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 hover:opacity-90 transition">
+                        Gunakan ke Trade
+                    </button>
+                    <button type="button" onclick="copyCalcSummary()" class="px-2.5 py-1.5 rounded-xl text-xs font-medium border border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition">
+                        Salin
+                    </button>
+                    <button type="button" onclick="resetCalc()" class="px-2.5 py-1.5 rounded-xl text-xs font-medium text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition">
+                        Reset
+                    </button>
+                    <button type="button" onclick="closeCalcModal()" class="p-1.5 rounded-xl text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Isi Kalkulator 2 Kolom -->
+            <div class="p-5 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start text-xs">
+                <!-- Kolom Kiri: Parameter Input (5 Kolom) -->
+                <div class="lg:col-span-5 bg-zinc-50/60 dark:bg-zinc-950/50 border border-zinc-200/80 dark:border-zinc-800 rounded-2xl p-4 space-y-4">
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label for="calc-capital" class="block text-[11px] font-medium text-zinc-500 dark:text-zinc-400 mb-1">Total Modal (USD)</label>
+                            <div class="relative">
+                                <span class="absolute inset-y-0 left-0 pl-2.5 flex items-center text-zinc-400 font-mono text-xs">$</span>
+                                <input type="number" id="calc-capital" step="any" min="0" value="1000" oninput="calculateRiskTool()" class="w-full bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 focus:border-zinc-900 dark:focus:border-zinc-400 rounded-lg pl-6 pr-2.5 py-1.5 text-xs font-mono outline-none">
+                            </div>
+                        </div>
+                        <div>
+                            <label for="calc-riskPercent" class="block text-[11px] font-medium text-zinc-500 dark:text-zinc-400 mb-1">Target Risiko (%)</label>
+                            <div class="relative">
+                                <input type="number" id="calc-riskPercent" step="any" min="0" max="100" value="1" oninput="calculateRiskTool()" class="w-full bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 focus:border-zinc-900 dark:focus:border-zinc-400 rounded-lg pl-2.5 pr-6 py-1.5 text-xs font-mono outline-none">
+                                <span class="absolute inset-y-0 right-0 pr-2.5 flex items-center text-zinc-400 font-mono text-xs">%</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Preset Risiko -->
+                    <div class="flex items-center justify-between gap-1.5">
+                        <span class="text-[11px] text-zinc-400">Preset Risiko:</span>
+                        <div class="flex gap-1">
+                            <button type="button" data-calc-risk="0.5" onclick="setCalcRiskPreset(0.5)" class="calc-preset-risk px-2 py-0.5 text-[11px] font-mono rounded-md border border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400">0.5%</button>
+                            <button type="button" data-calc-risk="1" onclick="setCalcRiskPreset(1)" class="calc-preset-risk px-2 py-0.5 text-[11px] font-mono rounded-md bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 border border-zinc-900 dark:border-zinc-100">1%</button>
+                            <button type="button" data-calc-risk="2" onclick="setCalcRiskPreset(2)" class="calc-preset-risk px-2 py-0.5 text-[11px] font-mono rounded-md border border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400">2%</button>
+                            <button type="button" data-calc-risk="3" onclick="setCalcRiskPreset(3)" class="calc-preset-risk px-2 py-0.5 text-[11px] font-mono rounded-md border border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400">3%</button>
+                        </div>
+                    </div>
+
+                    <hr class="border-zinc-200/70 dark:border-zinc-800">
+
+                    <!-- Mode Input SL & TP -->
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-[11px] font-medium text-zinc-500 dark:text-zinc-400">Parameter SL & TP</span>
+                            <span id="calc-directionBadge" class="hidden text-[10px] font-mono font-semibold px-1.5 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300">LONG</span>
+                        </div>
+                        <div class="grid grid-cols-2 p-1 bg-zinc-200/70 dark:bg-zinc-900 border border-zinc-200/70 dark:border-zinc-800 rounded-lg text-[11px] font-medium">
+                            <button type="button" id="calc-tabPercent" onclick="setCalcInputMode('percent')" class="py-1 rounded-md bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 shadow-xs transition">
+                                Persentase (%)
+                            </button>
+                            <button type="button" id="calc-tabPrice" onclick="setCalcInputMode('price')" class="py-1 rounded-md text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200 transition">
+                                Harga (Price)
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Panel Mode Persen -->
+                    <div id="calc-panelPercent" class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label for="calc-slPercent" class="block text-[11px] font-medium text-zinc-500 dark:text-zinc-400 mb-1">Jarak Stop Loss</label>
+                            <div class="relative">
+                                <input type="number" id="calc-slPercent" step="any" min="0" value="2" oninput="calculateRiskTool()" class="w-full bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 focus:border-zinc-900 dark:focus:border-zinc-400 rounded-lg pl-2.5 pr-6 py-1.5 text-xs font-mono outline-none">
+                                <span class="absolute inset-y-0 right-0 pr-2.5 flex items-center text-zinc-400 font-mono text-xs">%</span>
+                            </div>
+                        </div>
+                        <div>
+                            <label id="calc-labelTpPercent" for="calc-tpPercent" class="block text-[11px] font-medium text-zinc-500 dark:text-zinc-400 mb-1">Jarak Take Profit</label>
+                            <div class="relative">
+                                <input type="number" id="calc-tpPercent" step="any" min="0" value="5" oninput="calculateRiskTool()" class="w-full bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 focus:border-zinc-900 dark:focus:border-zinc-400 rounded-lg pl-2.5 pr-6 py-1.5 text-xs font-mono outline-none">
+                                <span class="absolute inset-y-0 right-0 pr-2.5 flex items-center text-zinc-400 font-mono text-xs">%</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Panel Mode Harga -->
+                    <div id="calc-panelPrice" class="hidden space-y-2.5">
+                        <div>
+                            <label for="calc-entryPrice" class="block text-[11px] font-medium text-zinc-500 dark:text-zinc-400 mb-1">Harga Entry</label>
+                            <input type="number" id="calc-entryPrice" step="any" min="0" placeholder="Contoh: 50000" oninput="calculateRiskTool()" class="w-full bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 focus:border-zinc-900 dark:focus:border-zinc-400 rounded-lg px-2.5 py-1.5 text-xs font-mono outline-none">
+                        </div>
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <div>
+                                <label for="calc-slPrice" class="block text-[11px] font-medium text-zinc-500 dark:text-zinc-400 mb-1">Stop Loss</label>
+                                <input type="number" id="calc-slPrice" step="any" min="0" placeholder="Contoh: 49000" oninput="calculateRiskTool()" class="w-full bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 focus:border-zinc-900 dark:focus:border-zinc-400 rounded-lg px-2.5 py-1.5 text-xs font-mono outline-none">
+                            </div>
+                            <div>
+                                <label id="calc-labelTpPrice" for="calc-tpPrice" class="block text-[11px] font-medium text-zinc-500 dark:text-zinc-400 mb-1">Take Profit</label>
+                                <input type="number" id="calc-tpPrice" step="any" min="0" placeholder="Contoh: 52500" oninput="calculateRiskTool()" class="w-full bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 focus:border-zinc-900 dark:focus:border-zinc-400 rounded-lg px-2.5 py-1.5 text-xs font-mono outline-none">
+                            </div>
+                        </div>
+                        <p id="calc-priceValidationError" class="hidden text-[11px] text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-900/70 rounded-lg px-2.5 py-1.5">
+                            Arah TP harus berlawanan dengan SL dari Harga Entry.
+                        </p>
+                    </div>
+
+                    <!-- Simulasi Partial TP -->
+                    <div class="space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <span class="text-[11px] font-medium text-zinc-700 dark:text-zinc-300">Simulasi Partial TP</span>
+                                <p class="text-[10px] text-zinc-400">Bagi target profit menjadi TP1 & TP2</p>
+                            </div>
+                            <button type="button" id="calc-togglePartial" onclick="toggleCalcPartial()" role="switch" aria-checked="false" class="relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent bg-zinc-200 dark:bg-zinc-800 transition-colors duration-200">
+                                <span id="calc-togglePartialKnob" class="pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white dark:bg-zinc-200 shadow-xs transition duration-200 translate-x-0"></span>
+                            </button>
+                        </div>
+
+                        <div id="calc-partialPanel" class="hidden p-3 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 space-y-2.5">
+                            <div>
+                                <div class="flex items-center justify-between text-[10px] font-mono mb-1">
+                                    <span>TP1: <strong id="calc-allocTp1Label">50%</strong> posisi</span>
+                                    <span>TP2: <strong id="calc-allocTp2Label">50%</strong> posisi</span>
+                                </div>
+                                <input type="range" id="calc-tp1Allocation" min="10" max="90" step="5" value="50" oninput="calculateRiskTool()" class="w-full h-1.5 bg-zinc-200 dark:bg-zinc-800 rounded-lg appearance-none cursor-pointer accent-zinc-900 dark:accent-zinc-100">
+                            </div>
+                            <div id="calc-partialPercentField">
+                                <label for="calc-tp2Percent" class="block text-[11px] font-medium text-zinc-500 dark:text-zinc-400 mb-1">Jarak Take Profit 2 (TP2)</label>
+                                <div class="relative">
+                                    <input type="number" id="calc-tp2Percent" step="any" min="0" value="8" oninput="calculateRiskTool()" class="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-lg pl-2.5 pr-6 py-1 text-xs font-mono outline-none">
+                                    <span class="absolute inset-y-0 right-0 pr-2.5 flex items-center text-zinc-400 font-mono text-xs">%</span>
+                                </div>
+                            </div>
+                            <div id="calc-partialPriceField" class="hidden">
+                                <label for="calc-tp2Price" class="block text-[11px] font-medium text-zinc-500 dark:text-zinc-400 mb-1">Harga Take Profit 2 (TP2)</label>
+                                <input type="number" id="calc-tp2Price" step="any" min="0" placeholder="Contoh: 54000" oninput="calculateRiskTool()" class="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-lg px-2.5 py-1 text-xs font-mono outline-none">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Info Desimal -->
+                    <div class="flex items-center justify-between text-[11px] text-zinc-500 dark:text-zinc-400 bg-white dark:bg-zinc-900 px-2.5 py-1.5 rounded-lg border border-zinc-200/70 dark:border-zinc-800 font-mono">
+                        <span>SL: <strong id="calc-infoSlPct" class="text-zinc-800 dark:text-zinc-200">2.00%</strong> (<span id="calc-infoSlDec">0.02</span>)</span>
+                        <span id="calc-infoTpWrapper">TP: <strong id="calc-infoTpPct" class="text-zinc-800 dark:text-zinc-200">5.00%</strong> (<span id="calc-infoTpDec">0.05</span>)</span>
+                    </div>
+
+                    <hr class="border-zinc-200/70 dark:border-zinc-800">
+
+                    <!-- Leverage -->
+                    <div>
+                        <div class="flex items-center justify-between mb-1">
+                            <label for="calc-leverage" class="text-[11px] font-medium text-zinc-500 dark:text-zinc-400">Leverage</label>
+                            <div class="flex gap-1">
+                                <button type="button" data-calc-lev="5" onclick="setCalcLevPreset(5)" class="calc-preset-lev px-1.5 py-0.5 text-[10px] font-mono rounded border border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400">5x</button>
+                                <button type="button" data-calc-lev="10" onclick="setCalcLevPreset(10)" class="calc-preset-lev px-1.5 py-0.5 text-[10px] font-mono rounded bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 border border-zinc-900 dark:border-zinc-100">10x</button>
+                                <button type="button" data-calc-lev="20" onclick="setCalcLevPreset(20)" class="calc-preset-lev px-1.5 py-0.5 text-[10px] font-mono rounded border border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400">20x</button>
+                                <button type="button" data-calc-lev="50" onclick="setCalcLevPreset(50)" class="calc-preset-lev px-1.5 py-0.5 text-[10px] font-mono rounded border border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400">50x</button>
+                            </div>
+                        </div>
+                        <div class="relative">
+                            <input type="number" id="calc-leverage" step="any" min="1" value="10" oninput="calculateRiskTool()" class="w-full bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 focus:border-zinc-900 dark:focus:border-zinc-400 rounded-lg pl-2.5 pr-6 py-1.5 text-xs font-mono outline-none">
+                            <span class="absolute inset-y-0 right-0 pr-2.5 flex items-center text-zinc-400 font-mono text-xs">x</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Kolom Kanan: Output & Analisis R:R (7 Kolom) -->
+                <div class="lg:col-span-7 space-y-4">
+                    <!-- Warning Boxes -->
+                    <div id="calc-warningBox" class="hidden space-y-2">
+                        <div id="calc-warnMargin" class="hidden text-[11px] text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-900/70 rounded-xl px-3.5 py-2.5">
+                            <strong>Margin Melebihi Modal:</strong> Naikkan leverage atau perlebar jarak Stop Loss.
+                        </div>
+                        <div id="calc-warnHighRisk" class="hidden text-[11px] text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-900/70 rounded-xl px-3.5 py-2.5">
+                            <strong>Risiko Tinggi (&gt;5%):</strong> Idealnya batasi risiko 1% – 2% per transaksi.
+                        </div>
+                    </div>
+
+                    <!-- Kartu 1: Position Sizing -->
+                    <div class="bg-zinc-50/60 dark:bg-zinc-950/50 border border-zinc-200/80 dark:border-zinc-800 rounded-2xl p-4 sm:p-5">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-[11px] font-mono uppercase tracking-wider text-zinc-400">Position Sizing</span>
+                            <span id="calc-marginUsageBadge" class="text-[11px] font-mono text-zinc-500">Margin: 5.0% modal</span>
+                        </div>
+
+                        <div class="pb-4 mb-4 border-b border-zinc-200/70 dark:border-zinc-800 flex items-baseline justify-between gap-3">
+                            <div>
+                                <p class="text-[11px] text-zinc-500 mb-0.5">Ukuran Posisi (Position Size)</p>
+                                <div id="calc-resPosSize" class="text-2xl sm:text-3xl font-mono font-semibold tracking-tight text-zinc-900 dark:text-zinc-100">$500.00</div>
+                            </div>
+                            <button type="button" onclick="copyCalcPosSize()" class="text-[11px] font-mono text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 px-2.5 py-1 rounded-lg hover:bg-zinc-200/60 dark:hover:bg-zinc-800 transition">
+                                Salin
+                            </button>
+                            <input type="hidden" id="calc-rawPosSize" value="500.00">
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <p class="text-[11px] text-zinc-500 mb-0.5">Risiko USD (Maks. Rugi)</p>
+                                <p id="calc-resRiskUsd" class="text-base sm:text-lg font-mono font-semibold text-rose-600 dark:text-rose-400">$10.00</p>
+                            </div>
+                            <div>
+                                <p class="text-[11px] text-zinc-500 mb-0.5">Margin Dibutuhkan</p>
+                                <p id="calc-resMargin" class="text-base sm:text-lg font-mono font-semibold text-zinc-900 dark:text-zinc-100">$50.00</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Kartu 2: Risk / Reward Analysis -->
+                    <div class="bg-zinc-50/60 dark:bg-zinc-950/50 border border-zinc-200/80 dark:border-zinc-800 rounded-2xl p-4 sm:p-5">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-[11px] font-mono uppercase tracking-wider text-zinc-400">Risk / Reward Analysis</span>
+                            <span id="calc-rrQualityBadge" class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400">Ideal (≥ 1:2)</span>
+                        </div>
+
+                        <div class="grid grid-cols-3 gap-3 mb-4">
+                            <div>
+                                <p class="text-[11px] text-zinc-500 mb-0.5">Rasio R:R</p>
+                                <p id="calc-resRR" class="text-lg sm:text-xl font-mono font-semibold text-zinc-900 dark:text-zinc-100">1 : 2.50</p>
+                            </div>
+                            <div>
+                                <p class="text-[11px] text-zinc-500 mb-0.5">Potensi Profit</p>
+                                <p id="calc-resProfitUsd" class="text-lg sm:text-xl font-mono font-semibold text-emerald-600 dark:text-emerald-400">+$25.00</p>
+                            </div>
+                            <div>
+                                <p class="text-[11px] text-zinc-500 mb-0.5">Min. Winrate</p>
+                                <p id="calc-resMinWinrate" class="text-lg sm:text-xl font-mono font-semibold text-zinc-700 dark:text-zinc-300">28.6%</p>
+                            </div>
+                        </div>
+
+                        <!-- Bar Visualisasi -->
+                        <div>
+                            <div class="flex justify-between text-[10px] font-mono text-zinc-500 mb-1">
+                                <span id="calc-barRiskLabel">Risk: -$10.00 (1R)</span>
+                                <span id="calc-barRewardLabel">Reward: +$25.00 (2.5R)</span>
+                            </div>
+                            <div class="w-full h-2 bg-zinc-200/80 dark:bg-zinc-800 rounded-full overflow-hidden flex gap-0.5">
+                                <div id="calc-barRisk" class="bg-rose-500 h-full transition-all duration-300" style="width: 28.57%"></div>
+                                <div id="calc-barReward" class="bg-emerald-500 h-full transition-all duration-300" style="width: 71.43%"></div>
+                            </div>
+                        </div>
+
+                        <!-- Breakdown Partial TP -->
+                        <div id="calc-partialBreakdownBox" class="hidden mt-4 pt-3.5 border-t border-zinc-200/70 dark:border-zinc-800 space-y-2">
+                            <div class="flex items-center justify-between">
+                                <span class="text-[10px] font-mono uppercase tracking-wider text-zinc-400">Breakdown Partial TP</span>
+                                <span id="calc-partialBeNote" class="text-[10px] font-mono text-zinc-500">Jika kena SL setelah TP1: <strong class="text-emerald-600 dark:text-emerald-400">+$7.50</strong></span>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px] font-mono">
+                                <div class="p-2.5 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200/70 dark:border-zinc-800 flex items-center justify-between">
+                                    <div>
+                                        <p class="text-[10px] text-zinc-400">TP1 (<span id="calc-bdTp1PctAlloc">50%</span> • <span id="calc-bdTp1Size">$250.00</span>)</p>
+                                        <p id="calc-bdTp1RR" class="text-zinc-700 dark:text-zinc-300 font-medium mt-0.5">1 : 2.50</p>
+                                    </div>
+                                    <span id="calc-bdTp1Profit" class="text-emerald-600 dark:text-emerald-400 font-semibold">+$12.50</span>
+                                </div>
+                                <div class="p-2.5 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200/70 dark:border-zinc-800 flex items-center justify-between">
+                                    <div>
+                                        <p class="text-[10px] text-zinc-400">TP2 (<span id="calc-bdTp2PctAlloc">50%</span> • <span id="calc-bdTp2Size">$250.00</span>)</p>
+                                        <p id="calc-bdTp2RR" class="text-zinc-700 dark:text-zinc-300 font-medium mt-0.5">1 : 4.00</p>
+                                    </div>
+                                    <span id="calc-bdTp2Profit" class="text-emerald-600 dark:text-emerald-400 font-semibold">+$20.00</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== STATE & KONSTANTA ====================
+        const STORAGE_KEY = 'demigod_trading_journal_v1';
+        const CAPITAL_KEY = 'demigod_initial_capital_v1';
+        const THEME_KEY = 'demigod_theme_v1';
+
+        let trades = [];
+        let initialCapital = 1000;
+        let selectedIds = new Set();
+        let lastDeletedBackup = null;
+        let toastTimeout = null;
+
+        let activeMainView = 'journal';
+        let activeSummaryVizMode = 'equity';
+        let activeBreakdownTab = 'pair';
+
+        const nowDate = new Date();
+        let calendarYear = nowDate.getFullYear();
+        let calendarMonth = nowDate.getMonth();
+
+        // ==================== UTILITAS ====================
+        function escapeHtml(str) {
+            if (str === null || str === undefined) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function formatCurrency(val, showPlus = false) {
+            const num = Number(val) || 0;
+            const absFormatted = Math.abs(num).toLocaleString('en-US', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            });
+            if (num < 0) return `-$${absFormatted}`;
+            if (num > 0 && showPlus) return `+$${absFormatted}`;
+            return `$${absFormatted}`;
+        }
+
+        function formatDuration(ms) {
+            if (!ms || ms <= 0) return '-';
+            const totalMinutes = Math.floor(ms / 60000);
+            const days = Math.floor(totalMinutes / (60 * 24));
+            const hours = Math.floor((totalMinutes % (60 * 24)) / 60);
+            const mins = totalMinutes % 60;
+            if (days > 0) return `${days}h ${hours}j`;
+            if (hours > 0) return `${hours}j ${mins}m`;
+            return `${mins}m`;
+        }
+
+        function toLocalDateKey(dateStr) {
+            if (!dateStr) return null;
+            const d = new Date(dateStr);
+            if (isNaN(d.getTime())) return null;
+            const y = d.getFullYear();
+            const m = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            return `${y}-${m}-${day}`;
+        }
+
+        function formatDisplayDate(dateStr) {
+            if (!dateStr) return 'Open';
+            const d = new Date(dateStr);
+            if (isNaN(d.getTime())) return dateStr;
+            return d.toLocaleDateString('id-ID', {
+                day: '2-digit',
+                month: 'short',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+
+        function getEmotionBadgeStyle(emotion) {
+            switch (emotion) {
+                case 'Calm':
+                    return 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 border-emerald-200/70 dark:border-emerald-800/60';
+                case 'Confident':
+                    return 'bg-sky-50 text-sky-700 dark:bg-sky-950/60 dark:text-sky-300 border-sky-200/70 dark:border-sky-800/60';
+                case 'FOMO':
+                    return 'bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300 border-amber-200/70 dark:border-amber-800/60';
+                case 'Greedy':
+                    return 'bg-orange-50 text-orange-700 dark:bg-orange-950/60 dark:text-orange-300 border-orange-200/70 dark:border-orange-800/60';
+                case 'Fearful':
+                    return 'bg-purple-50 text-purple-700 dark:bg-purple-950/60 dark:text-purple-300 border-purple-200/70 dark:border-purple-800/60';
+                case 'Revenge':
+                    return 'bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300 border-rose-200/70 dark:border-rose-800/60';
+                default:
+                    return 'bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 border-zinc-200 dark:border-zinc-700';
+            }
+        }
+
+        function showToast(message, canUndo = false) {
+            const container = document.getElementById('toast-container');
+            const msgEl = document.getElementById('toast-message');
+            const undoBtn = document.getElementById('toast-undo-btn');
+            if (!container || !msgEl) return;
+
+            msgEl.textContent = message;
+            if (undoBtn) {
+                undoBtn.classList.toggle('hidden', !canUndo);
+            }
+            container.classList.remove('hidden');
+
+            if (toastTimeout) clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                container.classList.add('hidden');
+            }, canUndo ? 5500 : 3000);
+        }
+
+        // ==================== TEMA & NAVIGASI ====================
+        function initTheme() {
+            const saved = localStorage.getItem(THEME_KEY);
+            if (saved === 'dark' || (!saved && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        }
+
+        function toggleTheme() {
+            const isDark = document.documentElement.classList.toggle('dark');
+            localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
+            if (activeMainView === 'summary' && activeSummaryVizMode === 'equity') {
+                renderEquityChart(getFilteredTrades());
+            }
+        }
+
+        function toggleDataMenu(e) {
+            if (e) e.stopPropagation();
+            const dropdown = document.getElementById('data-menu-dropdown');
+            if (dropdown) dropdown.classList.toggle('hidden');
+        }
+
+        function closeDataMenu() {
+            const dropdown = document.getElementById('data-menu-dropdown');
+            if (dropdown) dropdown.classList.add('hidden');
+        }
+
+        function toggleAdvancedFilters() {
+            const panel = document.getElementById('advanced-filters-panel');
+            if (panel) panel.classList.toggle('hidden');
+        }
+
+        function switchMainView(view) {
+            activeMainView = view === 'summary' ? 'summary' : 'journal';
+            const journalView = document.getElementById('view-journal');
+            const summaryView = document.getElementById('view-summary');
+            const navJournal = document.getElementById('nav-journal');
+            const navSummary = document.getElementById('nav-summary');
+
+            const activeClasses = ['bg-white', 'dark:bg-zinc-800', 'text-zinc-900', 'dark:text-zinc-100', 'shadow-xs'];
+            const inactiveClasses = ['text-zinc-500', 'dark:text-zinc-400', 'hover:text-zinc-900', 'dark:hover:text-zinc-100'];
+
+            if (journalView) journalView.classList.toggle('hidden', activeMainView !== 'journal');
+            if (summaryView) summaryView.classList.toggle('hidden', activeMainView !== 'summary');
+
+            if (navJournal && navSummary) {
+                if (activeMainView === 'journal') {
+                    navJournal.classList.add(...activeClasses);
+                    navJournal.classList.remove(...inactiveClasses);
+                    navSummary.classList.remove(...activeClasses);
+                    navSummary.classList.add(...inactiveClasses);
+                } else {
+                    navSummary.classList.add(...activeClasses);
+                    navSummary.classList.remove(...inactiveClasses);
+                    navJournal.classList.remove(...activeClasses);
+                    navJournal.classList.add(...inactiveClasses);
+                }
+            }
+
+            if (activeMainView === 'summary') {
+                renderSummaryViz(getFilteredTrades());
+            }
+        }
+
+        // ==================== PENYIMPANAN & SALDO AWAL ====================
+        function loadInitialCapital() {
+            const saved = localStorage.getItem(CAPITAL_KEY);
+            if (saved !== null && !isNaN(parseFloat(saved))) {
+                initialCapital = parseFloat(saved);
+            } else {
+                initialCapital = 1000;
+            }
+            const input = document.getElementById('initial-capital-input');
+            if (input) input.value = initialCapital;
+        }
+
+        function updateInitialCapital(val) {
+            const parsed = parseFloat(val);
+            initialCapital = !isNaN(parsed) && parsed >= 0 ? parsed : 0;
+            localStorage.setItem(CAPITAL_KEY, String(initialCapital));
+            refreshAll();
+        }
+
+        function loadTrades() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed)) {
+                        trades = parsed;
+                        return;
+                    }
+                }
+            } catch (err) {
+                console.error('Gagal memuat data:', err);
+            }
+            trades = [];
+        }
+
+        function saveTrades() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(trades));
+            } catch (err) {
+                console.error('Gagal menyimpan data:', err);
+                showToast('Gagal menyimpan ke LocalStorage.');
+            }
+        }
+
+        function loadSampleData() {
+            const sample = [
+                {
+                    id: 'smp-1',
+                    entryDate: '2026-12-01T09:15',
+                    endDate: '2026-12-01T13:40',
+                    pair: 'BTCUSDT',
+                    direction: 'Long',
+                    tradeType: 'Retracement',
+                    orderSize: 200,
+                    leverage: 10,
+                    entryPrice: 92000,
+                    stopLoss: 91080,
+                    takeProfit: 94300,
+                    resultPnl: 50,
+                    emotion: 'Calm',
+                    notes: 'Bounce di demand area H1 + konfirmasi BOS.'
+                },
+                {
+                    id: 'smp-2',
+                    entryDate: '2026-12-03T14:30',
+                    endDate: '2026-12-03T16:10',
+                    pair: 'ETHUSDT',
+                    direction: 'Short',
+                    tradeType: 'Reversal',
+                    orderSize: 150,
+                    leverage: 10,
+                    entryPrice: 3400,
+                    stopLoss: 3451,
+                    takeProfit: 3298,
+                    resultPnl: -22.5,
+                    emotion: 'FOMO',
+                    notes: 'Entry terlalu cepat sebelum candle tutup.'
+                },
+                {
+                    id: 'smp-3',
+                    entryDate: '2026-12-05T20:05',
+                    endDate: '2026-12-06T01:20',
+                    pair: 'SOLUSDT',
+                    direction: 'Long',
+                    tradeType: 'Continuation',
+                    orderSize: 250,
+                    leverage: 8,
+                    entryPrice: 210,
+                    stopLoss: 204.75,
+                    takeProfit: 223.12,
+                    resultPnl: 125,
+                    emotion: 'Confident',
+                    notes: 'Breakout struktur NY session dengan volume tinggi.'
+                },
+                {
+                    id: 'smp-4',
+                    entryDate: '2026-12-08T15:10',
+                    endDate: '2026-12-08T19:45',
+                    pair: 'BTCUSDT',
+                    direction: 'Short',
+                    tradeType: 'Reversal',
+                    orderSize: 200,
+                    leverage: 10,
+                    entryPrice: 96500,
+                    stopLoss: 97465,
+                    takeProfit: 94570,
+                    resultPnl: 40,
+                    emotion: 'Calm',
+                    notes: 'Liquidity sweep di sesi London.'
+                },
+                {
+                    id: 'smp-5',
+                    entryDate: '2026-12-10T10:00',
+                    endDate: '',
+                    pair: 'XRPUSDT',
+                    direction: 'Long',
+                    tradeType: 'Continuation',
+                    orderSize: 150,
+                    leverage: 5,
+                    entryPrice: 2.40,
+                    stopLoss: 2.30,
+                    takeProfit: 2.65,
+                    resultPnl: null,
+                    emotion: 'Calm',
+                    notes: 'Posisi masih berjalan menuju TP1.'
+                }
+            ];
+            trades = sample;
+            saveTrades();
+            refreshAll();
+            showToast('Data contoh berhasil dimuat.');
+        }
+
+        // ==================== KALKULASI PER TRADE ====================
+        function isEvaluatedTrade(t) {
+            return Boolean(t && t.endDate && String(t.endDate).trim() !== '');
+        }
+
+        function calculateTradeMetrics(t) {
+            const margin = Number(t.orderSize) || 0;
+            const lev = Number(t.leverage) || 1;
+            const posSize = margin * lev;
+            const entry = Number(t.entryPrice) || 0;
+            const sl = Number(t.stopLoss) || 0;
+            const tp = Number(t.takeProfit) || 0;
+            const direction = t.direction || 'Long';
+
+            const riskDist = Math.abs(entry - sl);
+            const rewardDist = Math.abs(tp - entry);
+            const plannedRR = riskDist > 0 ? rewardDist / riskDist : 0;
+            const riskPct = entry > 0 ? riskDist / entry : 0;
+            const riskUsd = posSize * riskPct;
+
+            const evaluated = isEvaluatedTrade(t);
+            const hasPnl = t.resultPnl !== null && t.resultPnl !== undefined && t.resultPnl !== '' && !isNaN(Number(t.resultPnl));
+            const pnl = hasPnl ? Number(t.resultPnl) : 0;
+            const roi = margin > 0 && hasPnl ? (pnl / margin) * 100 : 0;
+
+            let realizedR = null;
+            if (evaluated && hasPnl) {
+                const rawExit = t.exitPrice !== undefined && t.exitPrice !== null && t.exitPrice !== ''
+                    ? Number(t.exitPrice)
+                    : null;
+
+                let exitPrice = rawExit;
+                if ((exitPrice === null || isNaN(exitPrice)) && posSize > 0 && entry > 0) {
+                    const priceDelta = (pnl / posSize) * entry;
+                    exitPrice = direction === 'Short' ? (entry - priceDelta) : (entry + priceDelta);
+                }
+
+                if (exitPrice !== null && !isNaN(exitPrice)) {
+                    const denom = direction === 'Short' ? (sl - entry) : (entry - sl);
+                    const numer = direction === 'Short' ? (entry - exitPrice) : (exitPrice - entry);
+                    if (denom !== 0) {
+                        realizedR = numer / denom;
+                    }
+                } else if (riskUsd > 0) {
+                    realizedR = pnl / riskUsd;
+                }
+            }
+
+            let durationMs = 0;
+            if (t.entryDate && t.endDate) {
+                const start = new Date(t.entryDate).getTime();
+                const end = new Date(t.endDate).getTime();
+                if (!isNaN(start) && !isNaN(end) && end >= start) {
+                    durationMs = end - start;
+                }
+            }
+
+            return {
+                posSize,
+                plannedRR,
+                riskUsd,
+                evaluated,
+                pnl,
+                roi,
+                realizedR,
+                durationMs
+            };
+        }
+
+        function getFilteredTrades() {
+            const search = (document.getElementById('filter-search')?.value || '').trim().toLowerCase();
+            const dir = document.getElementById('filter-direction')?.value || 'ALL';
+            const type = document.getElementById('filter-type')?.value || 'ALL';
+            const emotion = document.getElementById('filter-emotion')?.value || 'ALL';
+            const outcome = document.getElementById('filter-outcome')?.value || 'ALL';
+            const dateFrom = document.getElementById('filter-date-from')?.value || '';
+            const dateTo = document.getElementById('filter-date-to')?.value || '';
+
+            const hasExtraFilter = dir !== 'ALL' || type !== 'ALL' || emotion !== 'ALL' || outcome !== 'ALL' || dateFrom !== '' || dateTo !== '';
+            const badge = document.getElementById('active-filter-badge');
+            if (badge) badge.classList.toggle('hidden', !hasExtraFilter);
+
+            return trades.filter(t => {
+                if (search) {
+                    const hay = `${t.pair || ''} ${t.notes || ''} ${t.tradeType || ''} ${t.emotion || ''}`.toLowerCase();
+                    if (!hay.includes(search)) return false;
+                }
+                if (dir !== 'ALL' && t.direction !== dir) return false;
+                if (type !== 'ALL' && t.tradeType !== type) return false;
+                if (emotion !== 'ALL' && t.emotion !== emotion) return false;
+
+                const closed = isEvaluatedTrade(t);
+                const pnl = Number(t.resultPnl) || 0;
+                if (outcome === 'OPEN' && closed) return false;
+                if (outcome === 'WIN' && (!closed || pnl <= 0)) return false;
+                if (outcome === 'LOSS' && (!closed || pnl >= 0)) return false;
+                if (outcome === 'BE' && (!closed || pnl !== 0)) return false;
+
+                const tradeDateKey = toLocalDateKey(t.entryDate);
+                if (dateFrom && tradeDateKey && tradeDateKey < dateFrom) return false;
+                if (dateTo && tradeDateKey && tradeDateKey > dateTo) return false;
+
+                return true;
+            });
+        }
+
+        function resetFilters() {
+            const ids = ['filter-search', 'filter-date-from', 'filter-date-to'];
+            ids.forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.value = '';
+            });
+            const selects = ['filter-direction', 'filter-type', 'filter-emotion', 'filter-outcome'];
+            selects.forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.value = 'ALL';
+            });
+            refreshAll();
+        }
+
+        function toggleQuickActiveFilter() {
+            const outcomeSelect = document.getElementById('filter-outcome');
+            if (!outcomeSelect) return;
+            outcomeSelect.value = outcomeSelect.value === 'OPEN' ? 'ALL' : 'OPEN';
+            refreshAll();
+        }
+
+        // ==================== RENDER KPI & ANALYTICS ====================
+        function renderKPIs(filtered) {
+            const evaluated = filtered.filter(isEvaluatedTrade);
+
+            // Header Saldo Akhir & Growth
+            const totalNetPnl = evaluated.reduce((acc, t) => acc + (Number(t.resultPnl) || 0), 0);
+            const currentBalance = initialCapital + totalNetPnl;
+            const growthPct = initialCapital > 0 ? ((currentBalance - initialCapital) / initialCapital) * 100 : 0;
+
+            const headerBalEl = document.getElementById('header-current-balance');
+            const headerGrowthEl = document.getElementById('header-account-growth');
+            if (headerBalEl) headerBalEl.textContent = formatCurrency(currentBalance);
+            if (headerGrowthEl) {
+                headerGrowthEl.textContent = `${growthPct >= 0 ? '+' : ''}${growthPct.toFixed(2)}%`;
+                headerGrowthEl.className = `text-[11px] font-medium px-2 py-0.5 rounded-full ${
+                    growthPct > 0
+                        ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300'
+                        : growthPct < 0
+                        ? 'bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300'
+                        : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300'
+                }`;
+            }
+
+            // Mini stats di tab Journal
+            const allActiveCount = trades.filter(t => !isEvaluatedTrade(t)).length;
+            const jTotal = document.getElementById('journal-stat-total');
+            const jActive = document.getElementById('journal-stat-active');
+            const jPnl = document.getElementById('journal-stat-pnl');
+            if (jTotal) jTotal.textContent = filtered.length;
+            if (jActive) jActive.textContent = allActiveCount;
+            if (jPnl) {
+                jPnl.textContent = formatCurrency(totalNetPnl, true);
+                jPnl.className = `text-base sm:text-lg font-semibold mt-0.5 ${
+                    totalNetPnl > 0 ? 'text-emerald-600 dark:text-emerald-400' : totalNetPnl < 0 ? 'text-rose-600 dark:text-rose-400' : ''
+                }`;
+            }
+
+            // Metrik Evaluasi Utama
+            let wins = 0;
+            let losses = 0;
+            let grossProfit = 0;
+            let grossLoss = 0;
+            let sumPlannedRR = 0;
+            let sumRealizedR = 0;
+            let rCount = 0;
+            let bestPnl = null;
+            let worstPnl = null;
+
+            let winHoldSum = 0, winHoldCount = 0;
+            let lossHoldSum = 0, lossHoldCount = 0;
+            let sumRiskUsd = 0, riskCount = 0;
+
+            evaluated.forEach(t => {
+                const m = calculateTradeMetrics(t);
+                const pnl = Number(t.resultPnl) || 0;
+
+                if (pnl > 0) {
+                    wins++;
+                    grossProfit += pnl;
+                    if (m.durationMs > 0) {
+                        winHoldSum += m.durationMs;
+                        winHoldCount++;
+                    }
+                } else if (pnl < 0) {
+                    losses++;
+                    grossLoss += Math.abs(pnl);
+                    if (m.durationMs > 0) {
+                        lossHoldSum += m.durationMs;
+                        lossHoldCount++;
+                    }
+                }
+
+                sumPlannedRR += m.plannedRR;
+                if (m.realizedR !== null && !isNaN(m.realizedR)) {
+                    sumRealizedR += m.realizedR;
+                    rCount++;
+                }
+                if (m.riskUsd > 0) {
+                    sumRiskUsd += m.riskUsd;
+                    riskCount++;
+                }
+
+                if (bestPnl === null || pnl > bestPnl) bestPnl = pnl;
+                if (worstPnl === null || pnl < worstPnl) worstPnl = pnl;
+            });
+
+            // Streak & Max Drawdown berdasarkan urutan kronologis
+            const chrono = [...evaluated].sort((a, b) => new Date(a.endDate || a.entryDate) - new Date(b.endDate || b.entryDate));
+            let maxWinStreak = 0, maxLossStreak = 0;
+            let curWin = 0, curLoss = 0;
+            let lastStreakType = null, lastStreakLen = 0;
+
+            let runningEq = initialCapital;
+            let peakEq = initialCapital;
+            let maxDdUsd = 0;
+            let maxDdPct = 0;
+
+            chrono.forEach(t => {
+                const pnl = Number(t.resultPnl) || 0;
+                if (pnl > 0) {
+                    curWin++;
+                    curLoss = 0;
+                    if (curWin > maxWinStreak) maxWinStreak = curWin;
+                    lastStreakType = 'W';
+                    lastStreakLen = curWin;
+                } else if (pnl < 0) {
+                    curLoss++;
+                    curWin = 0;
+                    if (curLoss > maxLossStreak) maxLossStreak = curLoss;
+                    lastStreakType = 'L';
+                    lastStreakLen = curLoss;
+                }
+
+                runningEq += pnl;
+                if (runningEq > peakEq) peakEq = runningEq;
+                const dd = peakEq - runningEq;
+                if (dd > maxDdUsd) {
+                    maxDdUsd = dd;
+                    maxDdPct = peakEq > 0 ? (dd / peakEq) * 100 : 0;
+                }
+            });
+
+            const sampleCount = evaluated.length;
+            const winRate = sampleCount > 0 ? (wins / sampleCount) * 100 : 0;
+            const profitFactor = grossLoss > 0 ? (grossProfit / grossLoss) : (grossProfit > 0 ? Infinity : 0);
+            const expectancy = sampleCount > 0 ? (totalNetPnl / sampleCount) : 0;
+            const avgR = rCount > 0 ? (sumRealizedR / rCount) : 0;
+            const avgPlannedRR = sampleCount > 0 ? (sumPlannedRR / sampleCount) : 0;
+            const balanceRatio = initialCapital > 0 ? (currentBalance / initialCapital) : 0;
+            const totalRoi = initialCapital > 0 ? ((currentBalance - initialCapital) / initialCapital) * 100 : 0;
+
+            // Update DOM KPI Utama
+            const netPnlEl = document.getElementById('kpi-net-pnl');
+            if (netPnlEl) {
+                netPnlEl.textContent = formatCurrency(totalNetPnl, true);
+                netPnlEl.className = `text-lg font-semibold mt-1 ${
+                    totalNetPnl > 0 ? 'text-emerald-600 dark:text-emerald-400' : totalNetPnl < 0 ? 'text-rose-600 dark:text-rose-400' : ''
+                }`;
+            }
+            document.getElementById('kpi-total-roi').textContent = `ROI ${totalRoi >= 0 ? '+' : ''}${totalRoi.toFixed(2)}% (${balanceRatio.toFixed(2)}x)`;
+
+            document.getElementById('kpi-win-rate').textContent = `${winRate.toFixed(1)}%`;
+            document.getElementById('kpi-win-loss-count').textContent = `${wins}W / ${losses}L (${sampleCount} closed)`;
+
+            const pfText = profitFactor === Infinity ? '∞' : profitFactor.toFixed(2);
+            document.getElementById('kpi-profit-factor').textContent = pfText;
+            document.getElementById('kpi-pf-status').textContent = profitFactor >= 1.5 ? 'Strong edge' : profitFactor >= 1 ? 'Profitable' : sampleCount > 0 ? 'Unprofitable' : '-';
+
+            const evEl = document.getElementById('kpi-expectancy');
+            evEl.textContent = formatCurrency(expectancy, true);
+            evEl.className = `text-lg font-semibold mt-1 ${
+                expectancy > 0 ? 'text-emerald-600 dark:text-emerald-400' : expectancy < 0 ? 'text-rose-600 dark:text-rose-400' : ''
+            }`;
+            document.getElementById('kpi-avg-r').textContent = `Avg ${avgR > 0 ? '+' : ''}${Math.abs(avgR).toFixed(2)}R / trade`;
+
+            document.getElementById('kpi-rr-compare').textContent = `${avgPlannedRR.toFixed(2)} : ${Math.abs(avgR).toFixed(2)}`;
+            document.getElementById('kpi-best-trade').textContent = bestPnl !== null ? formatCurrency(bestPnl, true) : '+$0.00';
+            document.getElementById('kpi-worst-trade').textContent = worstPnl !== null ? formatCurrency(worstPnl, true) : '-$0.00';
+
+            // Update DOM Edge Metrics
+            document.getElementById('edge-max-streak').textContent = `${maxWinStreak}W / ${maxLossStreak}L`;
+            document.getElementById('edge-current-streak').textContent = lastStreakType
+                ? `Current: ${lastStreakLen} ${lastStreakType === 'W' ? 'Win' : 'Loss'} Streak`
+                : 'Current: -';
+
+            document.getElementById('edge-hold-win').textContent = `Win: ${winHoldCount > 0 ? formatDuration(winHoldSum / winHoldCount) : '-'}`;
+            document.getElementById('edge-hold-loss').textContent = `Loss: ${lossHoldCount > 0 ? formatDuration(lossHoldSum / lossHoldCount) : '-'}`;
+
+            document.getElementById('edge-max-dd').textContent = `${formatCurrency(maxDdUsd)} (${maxDdPct.toFixed(1)}%)`;
+            document.getElementById('chart-dd-badge').textContent = `Max DD: ${formatCurrency(maxDdUsd)}`;
+
+            const avgRiskUsd = riskCount > 0 ? (sumRiskUsd / riskCount) : 0;
+            const avgRiskPct = initialCapital > 0 ? (avgRiskUsd / initialCapital) * 100 : 0;
+            document.getElementById('edge-avg-risk').textContent = formatCurrency(avgRiskUsd);
+            document.getElementById('edge-avg-risk-pct').textContent = `${avgRiskPct.toFixed(2)}% dari saldo awal`;
+        }
+
+        // ==================== VISUALISASI SUMMARY (EQUITY & CALENDAR) ====================
+        function setSummaryVizMode(mode) {
+            activeSummaryVizMode = mode === 'calendar' ? 'calendar' : 'equity';
+            const btnEq = document.getElementById('viz-mode-equity');
+            const btnCal = document.getElementById('viz-mode-calendar');
+            const panelEq = document.getElementById('viz-panel-equity');
+            const panelCal = document.getElementById('viz-panel-calendar');
+            const titleEl = document.getElementById('viz-card-title');
+            const subEl = document.getElementById('viz-card-subtitle');
+
+            const activeCls = ['bg-white', 'dark:bg-zinc-900', 'text-zinc-900', 'dark:text-zinc-100', 'shadow-xs'];
+            const inactiveCls = ['text-zinc-500', 'dark:text-zinc-400', 'hover:text-zinc-800', 'dark:hover:text-zinc-200'];
+
+            if (activeSummaryVizMode === 'equity') {
+                btnEq.classList.add(...activeCls);
+                btnEq.classList.remove(...inactiveCls);
+                btnCal.classList.remove(...activeCls);
+                btnCal.classList.add(...inactiveCls);
+                panelEq.classList.remove('hidden');
+                panelCal.classList.add('hidden');
+                titleEl.textContent = 'Equity Curve';
+                subEl.textContent = 'Pertumbuhan saldo & drawdown kumulatif';
+            } else {
+                btnCal.classList.add(...activeCls);
+                btnCal.classList.remove(...inactiveCls);
+                btnEq.classList.remove(...activeCls);
+                btnEq.classList.add(...inactiveCls);
+                panelCal.classList.remove('hidden');
+                panelEq.classList.add('hidden');
+                titleEl.textContent = 'Calendar PnL';
+                subEl.textContent = 'Performa harian berdasarkan tanggal close';
+
+                const filtered = getFilteredTrades().filter(isEvaluatedTrade);
+                if (filtered.length > 0) {
+                    const hasCurrentMonth = filtered.some(t => {
+                        const d = new Date(t.endDate || t.entryDate);
+                        return d.getFullYear() === calendarYear && d.getMonth() === calendarMonth;
+                    });
+                    if (!hasCurrentMonth) {
+                        const latest = [...filtered].sort((a, b) => new Date(b.endDate || b.entryDate) - new Date(a.endDate || a.entryDate))[0];
+                        const ld = new Date(latest.endDate || latest.entryDate);
+                        if (!isNaN(ld.getTime())) {
+                            calendarYear = ld.getFullYear();
+                            calendarMonth = ld.getMonth();
+                        }
+                    }
+                }
+            }
+
+            renderSummaryViz(getFilteredTrades());
+        }
+
+        function renderSummaryViz(filtered) {
+            if (activeSummaryVizMode === 'equity') {
+                renderEquityChart(filtered);
+            } else {
+                renderCalendar(filtered);
+            }
+        }
+
+        function renderEquityChart(filtered) {
+            const canvas = document.getElementById('equity-chart-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const rect = canvas.parentElement.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+            const width = Math.max(rect.width, 280);
+            const height = Math.max(rect.height, 220);
+
+            canvas.width = width * dpr;
+            canvas.height = height * dpr;
+            ctx.scale(dpr, dpr);
+
+            const isDark = document.documentElement.classList.contains('dark');
+            ctx.clearRect(0, 0, width, height);
+
+            const evaluated = filtered
+                .filter(isEvaluatedTrade)
+                .sort((a, b) => new Date(a.endDate || a.entryDate) - new Date(b.endDate || b.entryDate));
+
+            const points = [{ label: 'Start', equity: initialCapital }];
+            let cur = initialCapital;
+            evaluated.forEach((t, idx) => {
+                cur += Number(t.resultPnl) || 0;
+                points.push({
+                    label: `#${idx + 1} ${t.pair}`,
+                    equity: cur
+                });
+            });
+
+            const padLeft = 56;
+            const padRight = 18;
+            const padTop = 18;
+            const padBottom = 26;
+            const plotW = width - padLeft - padRight;
+            const plotH = height - padTop - padBottom;
+
+            const equities = points.map(p => p.equity);
+            let minEq = Math.min(...equities);
+            let maxEq = Math.max(...equities);
+            if (minEq === maxEq) {
+                minEq -= 50;
+                maxEq += 50;
+            } else {
+                const margin = (maxEq - minEq) * 0.12;
+                minEq -= margin;
+                maxEq += margin;
+            }
+
+            ctx.font = '10px Inter, sans-serif';
+            ctx.textAlign = 'right';
+            ctx.textBaseline = 'middle';
+            const gridLines = 4;
+            for (let i = 0; i <= gridLines; i++) {
+                const ratio = i / gridLines;
+                const y = padTop + ratio * plotH;
+                const val = maxEq - ratio * (maxEq - minEq);
+
+                ctx.strokeStyle = isDark ? 'rgba(63, 63, 70, 0.35)' : 'rgba(228, 228, 231, 0.85)';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(padLeft, y);
+                ctx.lineTo(width - padRight, y);
+                ctx.stroke();
+
+                ctx.fillStyle = isDark ? '#71717a' : '#a1a1aa';
+                ctx.fillText(`$${Math.round(val).toLocaleString('en-US')}`, padLeft - 8, y);
+            }
+
+            const baseRatio = (maxEq - initialCapital) / (maxEq - minEq);
+            const baseY = padTop + baseRatio * plotH;
+            ctx.save();
+            ctx.setLineDash([4, 4]);
+            ctx.strokeStyle = isDark ? 'rgba(161, 161, 170, 0.35)' : 'rgba(113, 113, 122, 0.35)';
+            ctx.beginPath();
+            ctx.moveTo(padLeft, baseY);
+            ctx.lineTo(width - padRight, baseY);
+            ctx.stroke();
+            ctx.restore();
+
+            if (points.length === 1) {
+                ctx.fillStyle = isDark ? '#71717a' : '#a1a1aa';
+                ctx.textAlign = 'center';
+                ctx.fillText('Belum ada closed trade untuk digambar', padLeft + plotW / 2, padTop + plotH / 2);
+                return;
+            }
+
+            const coords = points.map((p, idx) => {
+                const x = padLeft + (idx / (points.length - 1)) * plotW;
+                const y = padTop + ((maxEq - p.equity) / (maxEq - minEq)) * plotH;
+                return { x, y, ...p };
+            });
+
+            const isPositive = points[points.length - 1].equity >= initialCapital;
+            const strokeColor = isPositive ? '#10b981' : '#f43f5e';
+
+            const grad = ctx.createLinearGradient(0, padTop, 0, padTop + plotH);
+            grad.addColorStop(0, isPositive ? 'rgba(16, 185, 129, 0.22)' : 'rgba(244, 63, 94, 0.22)');
+            grad.addColorStop(1, isPositive ? 'rgba(16, 185, 129, 0.0)' : 'rgba(244, 63, 94, 0.0)');
+
+            ctx.beginPath();
+            ctx.moveTo(coords[0].x, padTop + plotH);
+            coords.forEach(c => ctx.lineTo(c.x, c.y));
+            ctx.lineTo(coords[coords.length - 1].x, padTop + plotH);
+            ctx.closePath();
+            ctx.fillStyle = grad;
+            ctx.fill();
+
+            ctx.beginPath();
+            coords.forEach((c, i) => {
+                if (i === 0) ctx.moveTo(c.x, c.y);
+                else ctx.lineTo(c.x, c.y);
+            });
+            ctx.strokeStyle = strokeColor;
+            ctx.lineWidth = 2;
+            ctx.lineJoin = 'round';
+            ctx.stroke();
+
+            coords.forEach(c => {
+                ctx.beginPath();
+                ctx.arc(c.x, c.y, 3, 0, Math.PI * 2);
+                ctx.fillStyle = strokeColor;
+                ctx.fill();
+            });
+        }
+
+        function changeCalendarMonth(delta) {
+            calendarMonth += delta;
+            if (calendarMonth < 0) {
+                calendarMonth = 11;
+                calendarYear--;
+            } else if (calendarMonth > 11) {
+                calendarMonth = 0;
+                calendarYear++;
+            }
+            document.getElementById('calendar-day-detail')?.classList.add('hidden');
+            renderCalendar(getFilteredTrades());
+        }
+
+        function renderCalendar(filtered) {
+            const labelEl = document.getElementById('calendar-month-label');
+            const gridEl = document.getElementById('calendar-days-grid');
+            const monthPnlEl = document.getElementById('calendar-month-pnl');
+            const activeDaysEl = document.getElementById('calendar-active-days');
+            if (!gridEl) return;
+
+            const monthNames = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+            if (labelEl) labelEl.textContent = `${monthNames[calendarMonth]} ${calendarYear}`;
+
+            const dayMap = {};
+            filtered.filter(isEvaluatedTrade).forEach(t => {
+                const key = toLocalDateKey(t.endDate || t.entryDate);
+                if (!key) return;
+                if (!dayMap[key]) dayMap[key] = [];
+                dayMap[key].push(t);
+            });
+
+            const firstDayOfWeek = new Date(calendarYear, calendarMonth, 1).getDay();
+            const daysInMonth = new Date(calendarYear, calendarMonth + 1, 0).getDate();
+
+            let monthTotalPnl = 0;
+            let activeDaysCount = 0;
+            let html = '';
+
+            for (let i = 0; i < firstDayOfWeek; i++) {
+                html += `<div class="h-14 rounded-xl bg-zinc-50/40 dark:bg-zinc-950/30"></div>`;
+            }
+
+            for (let day = 1; day <= daysInMonth; day++) {
+                const dateKey = `${calendarYear}-${String(calendarMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                const dayTrades = dayMap[dateKey] || [];
+                const dayPnl = dayTrades.reduce((s, t) => s + (Number(t.resultPnl) || 0), 0);
+
+                if (dayTrades.length > 0) {
+                    monthTotalPnl += dayPnl;
+                    activeDaysCount++;
+                }
+
+                let cellStyle = 'bg-zinc-50/70 dark:bg-zinc-950/50 border-zinc-200/60 dark:border-zinc-800/70 text-zinc-500';
+                if (dayTrades.length > 0) {
+                    if (dayPnl > 0) {
+                        cellStyle = 'bg-emerald-50/90 dark:bg-emerald-950/50 border-emerald-200 dark:border-emerald-800/70 text-emerald-700 dark:text-emerald-300 cursor-pointer hover:brightness-95';
+                    } else if (dayPnl < 0) {
+                        cellStyle = 'bg-rose-50/90 dark:bg-rose-950/50 border-rose-200 dark:border-rose-800/70 text-rose-700 dark:text-rose-300 cursor-pointer hover:brightness-95';
+                    } else {
+                        cellStyle = 'bg-zinc-100 dark:bg-zinc-800 border-zinc-300 dark:border-zinc-700 text-zinc-700 dark:text-zinc-200 cursor-pointer';
+                    }
+                }
+
+                html += `
+                    <div ${dayTrades.length > 0 ? `onclick="showCalendarDayDetail('${dateKey}')"` : ''} class="h-14 rounded-xl border p-1.5 flex flex-col justify-between transition ${cellStyle}">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[10px] font-medium">${day}</span>
+                            ${dayTrades.length > 0 ? `<span class="text-[9px] opacity-75">${dayTrades.length}t</span>` : ''}
+                        </div>
+                        ${dayTrades.length > 0
+                            ? `<div class="text-[10px] font-semibold truncate">${dayPnl >= 0 ? '+' : '-'}$${Math.abs(dayPnl).toFixed(0)}</div>`
+                            : ''
+                        }
+                    </div>
+                `;
+            }
+
+            gridEl.innerHTML = html;
+
+            if (monthPnlEl) {
+                monthPnlEl.textContent = formatCurrency(monthTotalPnl, true);
+                monthPnlEl.className = `text-xs font-semibold ${
+                    monthTotalPnl > 0 ? 'text-emerald-600 dark:text-emerald-400' : monthTotalPnl < 0 ? 'text-rose-600 dark:text-rose-400' : ''
+                }`;
+            }
+            if (activeDaysEl) activeDaysEl.textContent = `${activeDaysCount} hari aktif`;
+        }
+
+        function showCalendarDayDetail(dateKey) {
+            const detailBox = document.getElementById('calendar-day-detail');
+            const titleEl = document.getElementById('calendar-selected-date-title');
+            const listEl = document.getElementById('calendar-selected-trades-list');
+            if (!detailBox || !listEl) return;
+
+            const dayTrades = getFilteredTrades().filter(t => isEvaluatedTrade(t) && toLocalDateKey(t.endDate || t.entryDate) === dateKey);
+            if (dayTrades.length === 0) return;
+
+            titleEl.textContent = `Transaksi ${dateKey} (${dayTrades.length})`;
+            listEl.innerHTML = dayTrades.map(t => {
+                const pnl = Number(t.resultPnl) || 0;
+                return `
+                    <div class="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-zinc-50 dark:bg-zinc-950/70 border border-zinc-200/70 dark:border-zinc-800">
+                        <div class="flex items-center gap-2">
+                            <span class="font-semibold">${escapeHtml(t.pair)}</span>
+                            <span class="text-[10px] px-1.5 py-0.5 rounded ${t.direction === 'Long' ? 'bg-emerald-500/10 text-emerald-600' : 'bg-rose-500/10 text-rose-600'}">${escapeHtml(t.direction)}</span>
+                            <span class="text-[10px] text-zinc-400">${escapeHtml(t.tradeType)}</span>
+                        </div>
+                        <span class="font-semibold ${pnl >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">
+                            ${formatCurrency(pnl, true)}
+                        </span>
+                    </div>
+                `;
+            }).join('');
+
+            detailBox.classList.remove('hidden');
+        }
+
+        // ==================== BREAKDOWN ====================
+        function setBreakdownTab(tab) {
+            activeBreakdownTab = tab;
+            document.querySelectorAll('.bd-tab-btn').forEach(btn => {
+                const isActive = btn.dataset.bdTab === tab;
+                btn.className = isActive
+                    ? 'bd-tab-btn px-2 py-1 text-[11px] font-medium rounded-lg bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900'
+                    : 'bd-tab-btn px-2 py-1 text-[11px] font-medium rounded-lg text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800';
+            });
+            renderBreakdown(getFilteredTrades());
+        }
+
+        function getTradingSession(dateStr) {
+            if (!dateStr) return 'Lainnya';
+            const d = new Date(dateStr);
+            if (isNaN(d.getTime())) return 'Lainnya';
+            const h = d.getHours();
+            if (h >= 6 && h < 14) return 'Asia (06–14 WIB)';
+            if (h >= 14 && h < 19) return 'London (14–19 WIB)';
+            if (h >= 19 || h < 2) return 'New York (19–02 WIB)';
+            return 'Off-Peak (02–06 WIB)';
+        }
+
+        function getDayName(dateStr) {
+            if (!dateStr) return 'Lainnya';
+            const d = new Date(dateStr);
+            if (isNaN(d.getTime())) return 'Lainnya';
+            const days = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+            return days[d.getDay()];
+        }
+
+        function renderBreakdown(filtered) {
+            const listEl = document.getElementById('breakdown-list');
+            if (!listEl) return;
+
+            const evaluated = filtered.filter(isEvaluatedTrade);
+            if (evaluated.length === 0) {
+                listEl.innerHTML = `<p class="text-xs text-zinc-400 text-center py-10">Belum ada closed trade untuk dianalisis.</p>`;
+                return;
+            }
+
+            const groups = {};
+            evaluated.forEach(t => {
+                let key = 'Lainnya';
+                if (activeBreakdownTab === 'pair') key = t.pair || 'Unknown';
+                else if (activeBreakdownTab === 'type') key = t.tradeType || 'Unknown';
+                else if (activeBreakdownTab === 'direction') key = t.direction || 'Unknown';
+                else if (activeBreakdownTab === 'emotion') key = t.emotion || 'Unknown';
+                else if (activeBreakdownTab === 'session') key = getTradingSession(t.entryDate);
+                else if (activeBreakdownTab === 'day') key = getDayName(t.entryDate);
+
+                if (!groups[key]) {
+                    groups[key] = { key, count: 0, wins: 0, pnl: 0 };
+                }
+                const pnl = Number(t.resultPnl) || 0;
+                groups[key].count++;
+                if (pnl > 0) groups[key].wins++;
+                groups[key].pnl += pnl;
+            });
+
+            const sorted = Object.values(groups).sort((a, b) => b.pnl - a.pnl);
+            const maxAbsPnl = Math.max(...sorted.map(g => Math.abs(g.pnl)), 1);
+
+            listEl.innerHTML = sorted.map(g => {
+                const wr = g.count > 0 ? (g.wins / g.count) * 100 : 0;
+                const barWidth = Math.min(100, (Math.abs(g.pnl) / maxAbsPnl) * 100);
+                const isPos = g.pnl >= 0;
+
+                return `
+                    <div class="p-2.5 rounded-xl bg-zinc-50/80 dark:bg-zinc-950/60 border border-zinc-200/60 dark:border-zinc-800/70 space-y-1.5">
+                        <div class="flex items-center justify-between text-xs">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <span class="font-semibold text-zinc-900 dark:text-zinc-100 truncate">${escapeHtml(g.key)}</span>
+                                <span class="text-[10px] text-zinc-400">${g.count}x · WR ${wr.toFixed(0)}%</span>
+                            </div>
+                            <span class="font-semibold ${isPos ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">
+                                ${formatCurrency(g.pnl, true)}
+                            </span>
+                        </div>
+                        <div class="w-full h-1.5 rounded-full bg-zinc-200/70 dark:bg-zinc-800 overflow-hidden">
+                            <div class="h-full rounded-full ${isPos ? 'bg-emerald-500' : 'bg-rose-500'}" style="width: ${barWidth}%"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // ==================== TABEL RIWAYAT & SELEKSI MASSAL ====================
+        function renderTable(filtered) {
+            const tbody = document.getElementById('trades-table-body');
+            const emptyState = document.getElementById('empty-state');
+            const countBadge = document.getElementById('table-count-badge');
+            if (!tbody) return;
+
+            if (countBadge) countBadge.textContent = `${filtered.length} trade`;
+
+            const sorted = [...filtered].sort((a, b) => new Date(b.entryDate) - new Date(a.entryDate));
+
+            if (sorted.length === 0) {
+                tbody.innerHTML = '';
+                if (emptyState) emptyState.classList.remove('hidden');
+                updateBulkToolbar();
+                return;
+            }
+
+            if (emptyState) emptyState.classList.add('hidden');
+
+            tbody.innerHTML = sorted.map(t => {
+                const m = calculateTradeMetrics(t);
+                const isChecked = selectedIds.has(t.id);
+                const isClosed = m.evaluated;
+                const pnlColor = m.pnl > 0
+                    ? 'text-emerald-600 dark:text-emerald-400'
+                    : m.pnl < 0
+                    ? 'text-rose-600 dark:text-rose-400'
+                    : 'text-zinc-600 dark:text-zinc-300';
+
+                const realizedRText = m.realizedR !== null && !isNaN(m.realizedR)
+                    ? `${m.realizedR >= 0 ? '+' : ''}${m.realizedR.toFixed(2)}R`
+                    : '-';
+
+                return `
+                    <tr class="hover:bg-zinc-50/80 dark:hover:bg-zinc-800/40 transition ${isChecked ? 'bg-zinc-100/70 dark:bg-zinc-800/60' : ''}">
+                        <td class="py-3 pl-4 pr-2 align-top">
+                            <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleRowSelection('${escapeHtml(t.id)}', this.checked)" class="rounded border-zinc-300 dark:border-zinc-700 text-zinc-900 focus:ring-0 cursor-pointer mt-0.5">
+                        </td>
+                        <td class="py-3 px-3 whitespace-nowrap">
+                            <div class="font-medium text-zinc-800 dark:text-zinc-200">${escapeHtml(formatDisplayDate(t.entryDate))}</div>
+                            <div class="text-[11px] ${isClosed ? 'text-zinc-400' : 'text-amber-600 dark:text-amber-400 font-medium'}">
+                                → ${escapeHtml(formatDisplayDate(t.endDate))}
+                            </div>
+                        </td>
+                        <td class="py-3 px-3 whitespace-nowrap font-semibold text-zinc-900 dark:text-zinc-100">
+                            ${escapeHtml(t.pair)}
+                        </td>
+                        <td class="py-3 px-3 whitespace-nowrap">
+                            <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium ${
+                                t.direction === 'Long'
+                                    ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300'
+                                    : 'bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300'
+                            }">
+                                ${escapeHtml(t.direction)}
+                            </span>
+                        </td>
+                        <td class="py-3 px-3 whitespace-nowrap text-zinc-600 dark:text-zinc-300">
+                            ${escapeHtml(t.tradeType)}
+                        </td>
+                        <td class="py-3 px-3 whitespace-nowrap">
+                            <div class="font-medium text-zinc-800 dark:text-zinc-200">${formatCurrency(t.orderSize)}</div>
+                            <div class="text-[11px] text-zinc-400">${escapeHtml(t.leverage)}x (${formatCurrency(m.posSize)})</div>
+                        </td>
+                        <td class="py-3 px-3 whitespace-nowrap font-mono text-[11px]">
+                            <div class="text-zinc-800 dark:text-zinc-200">E: ${escapeHtml(t.entryPrice)}</div>
+                            <div class="text-zinc-400">SL: ${escapeHtml(t.stopLoss)} · TP: ${escapeHtml(t.takeProfit)}</div>
+                        </td>
+                        <td class="py-3 px-3 whitespace-nowrap">
+                            <div class="text-zinc-700 dark:text-zinc-300">Plan ${m.plannedRR.toFixed(2)}</div>
+                            <div class="text-[11px] font-medium ${m.realizedR > 0 ? 'text-emerald-600 dark:text-emerald-400' : m.realizedR < 0 ? 'text-rose-600 dark:text-rose-400' : 'text-zinc-400'}">
+                                Real ${realizedRText}
+                            </div>
+                        </td>
+                        <td class="py-3 px-3 whitespace-nowrap text-right">
+                            ${isClosed ? `
+                                <div class="font-semibold ${pnlColor}">${formatCurrency(m.pnl, true)}</div>
+                                <div class="text-[11px] text-zinc-400">${realizedRText}</div>
+                            ` : `
+                                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300">
+                                    Running
+                                </span>
+                            `}
+                        </td>
+                        <td class="py-3 px-3 whitespace-nowrap">
+                            <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] border ${getEmotionBadgeStyle(t.emotion)}">
+                                ${escapeHtml(t.emotion)}
+                            </span>
+                        </td>
+                        <td class="py-3 px-3 max-w-[180px]">
+                            <p class="truncate text-zinc-500 dark:text-zinc-400" title="${escapeHtml(t.notes || '')}">
+                                ${escapeHtml(t.notes || '-')}
+                            </p>
+                        </td>
+                        <td class="py-3 pl-3 pr-4 whitespace-nowrap text-right">
+                            <div class="inline-flex items-center gap-1">
+                                <button type="button" onclick="openTradeModal('${escapeHtml(t.id)}')" title="Edit Trade" class="p-1.5 rounded-lg text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10"/></svg>
+                                </button>
+                                <button type="button" onclick="deleteSingleTrade('${escapeHtml(t.id)}')" title="Hapus Trade" class="p-1.5 rounded-lg text-zinc-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/></svg>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            updateBulkToolbar();
+        }
+
+        function toggleRowSelection(id, checked) {
+            if (checked) selectedIds.add(id);
+            else selectedIds.delete(id);
+            updateBulkToolbar();
+        }
+
+        function toggleSelectAll(checked) {
+            const filtered = getFilteredTrades();
+            if (checked) {
+                filtered.forEach(t => selectedIds.add(t.id));
+            } else {
+                filtered.forEach(t => selectedIds.delete(t.id));
+            }
+            renderTable(filtered);
+        }
+
+        function clearSelection() {
+            selectedIds.clear();
+            const selectAll = document.getElementById('select-all-checkbox');
+            if (selectAll) selectAll.checked = false;
+            renderTable(getFilteredTrades());
+        }
+
+        function updateBulkToolbar() {
+            const bar = document.getElementById('bulk-action-bar');
+            const label = document.getElementById('selected-count-label');
+            const selectAll = document.getElementById('select-all-checkbox');
+            const filtered = getFilteredTrades();
+
+            if (bar && label) {
+                if (selectedIds.size > 0) {
+                    bar.classList.remove('hidden');
+                    bar.classList.add('flex');
+                    label.textContent = `${selectedIds.size} dipilih`;
+                } else {
+                    bar.classList.add('hidden');
+                    bar.classList.remove('flex');
+                }
+            }
+
+            if (selectAll) {
+                selectAll.checked = filtered.length > 0 && filtered.every(t => selectedIds.has(t.id));
+            }
+        }
+
+        function deleteSingleTrade(id) {
+            const target = trades.find(t => t.id === id);
+            if (!target) return;
+            lastDeletedBackup = [...trades];
+            trades = trades.filter(t => t.id !== id);
+            selectedIds.delete(id);
+            saveTrades();
+            refreshAll();
+            showToast(`Trade ${target.pair} dihapus.`, true);
+        }
+
+        function deleteSelectedTrades() {
+            if (selectedIds.size === 0) return;
+            const count = selectedIds.size;
+            lastDeletedBackup = [...trades];
+            trades = trades.filter(t => !selectedIds.has(t.id));
+            selectedIds.clear();
+            saveTrades();
+            refreshAll();
+            showToast(`${count} trade dihapus.`, true);
+        }
+
+        function undoLastDelete() {
+            if (!lastDeletedBackup) return;
+            trades = [...lastDeletedBackup];
+            lastDeletedBackup = null;
+            saveTrades();
+            refreshAll();
+            document.getElementById('toast-container')?.classList.add('hidden');
+            showToast('Penghapusan dibatalkan.');
+        }
+
+        // ==================== MODAL CATAT / EDIT TRADE ====================
+        function getCurrentDatetimeLocal() {
+            const d = new Date();
+            d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+            return d.toISOString().slice(0, 16);
+        }
+
+        function openTradeModal(editId = null) {
+            const modal = document.getElementById('trade-modal');
+            const form = document.getElementById('trade-form');
+            const title = document.getElementById('modal-title');
+            if (!modal || !form) return;
+
+            form.reset();
+            document.getElementById('trade-id').value = '';
+
+            if (editId) {
+                const t = trades.find(item => item.id === editId);
+                if (t) {
+                    title.textContent = `Edit Trade — ${t.pair}`;
+                    document.getElementById('trade-id').value = t.id;
+                    document.getElementById('entryDate').value = t.entryDate || '';
+                    document.getElementById('endDate').value = t.endDate || '';
+                    document.getElementById('pair').value = t.pair || '';
+                    document.getElementById('direction').value = t.direction || 'Long';
+                    document.getElementById('tradeType').value = t.tradeType || 'Reversal';
+                    document.getElementById('orderSize').value = t.orderSize ?? '';
+                    document.getElementById('leverage').value = t.leverage ?? 10;
+                    document.getElementById('entryPrice').value = t.entryPrice ?? '';
+                    document.getElementById('stopLoss').value = t.stopLoss ?? '';
+                    document.getElementById('takeProfit').value = t.takeProfit ?? '';
+                    document.getElementById('resultPnl').value = t.resultPnl !== null && t.resultPnl !== undefined ? t.resultPnl : '';
+                    document.getElementById('emotion').value = t.emotion || 'Calm';
+                    document.getElementById('notes').value = t.notes || '';
+                }
+            } else {
+                title.textContent = 'Catat Trade Baru';
+                document.getElementById('entryDate').value = getCurrentDatetimeLocal();
+                document.getElementById('leverage').value = 10;
+            }
+
+            updateLiveCalculations();
+            modal.classList.remove('hidden');
+        }
+
+        function closeTradeModal() {
+            document.getElementById('trade-modal')?.classList.add('hidden');
+        }
+
+        function updateLiveCalculations() {
+            const orderSize = parseFloat(document.getElementById('orderSize')?.value) || 0;
+            const leverage = parseFloat(document.getElementById('leverage')?.value) || 1;
+            const entryPrice = parseFloat(document.getElementById('entryPrice')?.value) || 0;
+            const stopLoss = parseFloat(document.getElementById('stopLoss')?.value) || 0;
+            const takeProfit = parseFloat(document.getElementById('takeProfit')?.value) || 0;
+            const direction = document.getElementById('direction')?.value || 'Long';
+            const pnlRaw = document.getElementById('resultPnl')?.value;
+            const endDate = document.getElementById('endDate')?.value || '';
+
+            const tempMetrics = calculateTradeMetrics({
+                orderSize,
+                leverage,
+                entryPrice,
+                stopLoss,
+                takeProfit,
+                direction,
+                endDate: endDate || (pnlRaw !== '' ? 'closed' : ''),
+                resultPnl: pnlRaw !== '' ? parseFloat(pnlRaw) : null
+            });
+
+            document.getElementById('prev-pos-size').textContent = formatCurrency(tempMetrics.posSize);
+            document.getElementById('prev-risk-usd').textContent = formatCurrency(tempMetrics.riskUsd);
+            document.getElementById('prev-rr').textContent = tempMetrics.plannedRR.toFixed(2);
+
+            const prevRealizedEl = document.getElementById('prev-realized');
+            if (pnlRaw !== '' && !isNaN(parseFloat(pnlRaw)) && tempMetrics.realizedR !== null) {
+                const pnlNum = parseFloat(pnlRaw);
+                prevRealizedEl.textContent = `${tempMetrics.realizedR >= 0 ? '+' : ''}${tempMetrics.realizedR.toFixed(2)}R (${formatCurrency(pnlNum, true)})`;
+                prevRealizedEl.className = `text-xs font-semibold mt-0.5 ${
+                    pnlNum > 0 ? 'text-emerald-600 dark:text-emerald-400' : pnlNum < 0 ? 'text-rose-600 dark:text-rose-400' : ''
+                }`;
+            } else {
+                prevRealizedEl.textContent = '-';
+                prevRealizedEl.className = 'text-xs font-semibold mt-0.5';
+            }
+        }
+
+        function handleTradeSubmit(e) {
+            e.preventDefault();
+            const id = document.getElementById('trade-id').value;
+            const pnlVal = document.getElementById('resultPnl').value;
+
+            const payload = {
+                id: id || `trd-${Date.now()}`,
+                entryDate: document.getElementById('entryDate').value,
+                endDate: document.getElementById('endDate').value.trim(),
+                pair: document.getElementById('pair').value.trim().toUpperCase(),
+                direction: document.getElementById('direction').value,
+                tradeType: document.getElementById('tradeType').value,
+                orderSize: parseFloat(document.getElementById('orderSize').value) || 0,
+                leverage: parseFloat(document.getElementById('leverage').value) || 1,
+                entryPrice: parseFloat(document.getElementById('entryPrice').value) || 0,
+                stopLoss: parseFloat(document.getElementById('stopLoss').value) || 0,
+                takeProfit: parseFloat(document.getElementById('takeProfit').value) || 0,
+                resultPnl: pnlVal !== '' && !isNaN(parseFloat(pnlVal)) ? parseFloat(pnlVal) : null,
+                emotion: document.getElementById('emotion').value,
+                notes: document.getElementById('notes').value.trim()
+            };
+
+            if (id) {
+                const idx = trades.findIndex(t => t.id === id);
+                if (idx !== -1) trades[idx] = payload;
+                showToast(`Trade ${payload.pair} diperbarui.`);
+            } else {
+                trades.unshift(payload);
+                showToast(`Trade ${payload.pair} berhasil dicatat.`);
+            }
+
+            saveTrades();
+            closeTradeModal();
+            refreshAll();
+        }
+
+        // ==================== EXPORT PDF, CSV & IMPORT CSV ====================
+        function exportPDF() {
+            if (!window.jspdf || !window.jspdf.jsPDF) {
+                showToast('Library PDF belum siap, coba lagi.');
+                return;
+            }
+            const filtered = getFilteredTrades();
+            const evaluated = filtered.filter(isEvaluatedTrade);
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+
+            const totalNetPnl = evaluated.reduce((s, t) => s + (Number(t.resultPnl) || 0), 0);
+            const currentBalance = initialCapital + totalNetPnl;
+            const totalRoi = initialCapital > 0 ? ((currentBalance - initialCapital) / initialCapital) * 100 : 0;
+            const wins = evaluated.filter(t => (Number(t.resultPnl) || 0) > 0).length;
+            const winRate = evaluated.length > 0 ? (wins / evaluated.length) * 100 : 0;
+
+            doc.setFontSize(14);
+            doc.text('Performance Tracker by DemiG0D — Trading Report', 14, 15);
+            doc.setFontSize(9);
+            doc.setTextColor(100);
+            doc.text(
+                `Dicetak: ${new Date().toLocaleString('id-ID')} | Saldo Awal: ${formatCurrency(initialCapital)} | Saldo Akhir: ${formatCurrency(currentBalance)} | Net PnL: ${formatCurrency(totalNetPnl, true)} (ROI ${totalRoi >= 0 ? '+' : ''}${totalRoi.toFixed(2)}%) | Win Rate: ${winRate.toFixed(1)}%`,
+                14,
+                21
+            );
+
+            const rows = filtered.map(t => {
+                const m = calculateTradeMetrics(t);
+                const rText = m.realizedR !== null ? `${m.realizedR >= 0 ? '+' : ''}${m.realizedR.toFixed(2)}R` : '-';
+                return [
+                    formatDisplayDate(t.entryDate),
+                    formatDisplayDate(t.endDate),
+                    t.pair,
+                    t.direction,
+                    t.tradeType,
+                    `${formatCurrency(t.orderSize)} (${t.leverage}x)`,
+                    `${t.entryPrice} / ${t.stopLoss} / ${t.takeProfit}`,
+                    `${m.plannedRR.toFixed(2)} / ${rText}`,
+                    m.evaluated ? formatCurrency(m.pnl, true) : 'Running',
+                    t.emotion
+                ];
+            });
+
+            doc.autoTable({
+                startY: 26,
+                head: [['Entry', 'End', 'Pair', 'Dir', 'Type', 'Margin (Lev)', 'Entry / SL / TP', 'Plan / Real R', 'PnL', 'Emotion']],
+                body: rows,
+                styles: { fontSize: 8, cellPadding: 2.2 },
+                headStyles: { fillColor: [24, 24, 27] }
+            });
+
+            doc.save(`Performance_Tracker_DemiG0D_${toLocalDateKey(new Date())}.pdf`);
+            showToast('Laporan PDF berhasil diunduh.');
+        }
+
+        function exportCSV() {
+            const headers = ['id', 'entryDate', 'endDate', 'pair', 'direction', 'tradeType', 'orderSize', 'leverage', 'entryPrice', 'stopLoss', 'takeProfit', 'resultPnl', 'emotion', 'notes'];
+            const escapeCsv = val => `"${String(val ?? '').replace(/"/g, '""')}"`;
+            const lines = [headers.join(',')];
+
+            trades.forEach(t => {
+                lines.push(headers.map(h => escapeCsv(t[h])).join(','));
+            });
+
+            const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `DemiG0D_Journal_${toLocalDateKey(new Date())}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('File CSV berhasil diekspor.');
+        }
+
+        function importCSV(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                try {
+                    const text = String(e.target?.result || '');
+                    const rows = text.split(/\r?\n/).filter(r => r.trim() !== '');
+                    if (rows.length < 2) {
+                        showToast('File CSV kosong atau format tidak sesuai.');
+                        return;
+                    }
+                    const parseRow = line => {
+                        const result = [];
+                        let cur = '';
+                        let inQuotes = false;
+                        for (let i = 0; i < line.length; i++) {
+                            const ch = line[i];
+                            if (ch === '"') {
+                                if (inQuotes && line[i + 1] === '"') {
+                                    cur += '"';
+                                    i++;
+                                } else {
+                                    inQuotes = !inQuotes;
+                                }
+                            } else if (ch === ',' && !inQuotes) {
+                                result.push(cur);
+                                cur = '';
+                            } else {
+                                cur += ch;
+                            }
+                        }
+                        result.push(cur);
+                        return result;
+                    };
+
+                    const headers = parseRow(rows[0]).map(h => h.trim());
+                    const imported = [];
+                    for (let i = 1; i < rows.length; i++) {
+                        const cols = parseRow(rows[i]);
+                        const obj = {};
+                        headers.forEach((h, idx) => {
+                            obj[h] = cols[idx] ?? '';
+                        });
+                        imported.push({
+                            id: obj.id || `imp-${Date.now()}-${i}`,
+                            entryDate: obj.entryDate || getCurrentDatetimeLocal(),
+                            endDate: obj.endDate || '',
+                            pair: (obj.pair || 'UNKNOWN').toUpperCase(),
+                            direction: obj.direction === 'Short' ? 'Short' : 'Long',
+                            tradeType: obj.tradeType || 'Reversal',
+                            orderSize: parseFloat(obj.orderSize) || 0,
+                            leverage: parseFloat(obj.leverage) || 1,
+                            entryPrice: parseFloat(obj.entryPrice) || 0,
+                            stopLoss: parseFloat(obj.stopLoss) || 0,
+                            takeProfit: parseFloat(obj.takeProfit) || 0,
+                            resultPnl: obj.resultPnl !== '' && !isNaN(parseFloat(obj.resultPnl)) ? parseFloat(obj.resultPnl) : null,
+                            emotion: obj.emotion || 'Calm',
+                            notes: obj.notes || ''
+                        });
+                    }
+
+                    trades = [...imported, ...trades];
+                    saveTrades();
+                    refreshAll();
+                    showToast(`${imported.length} trade berhasil diimpor.`);
+                } catch (err) {
+                    console.error(err);
+                    showToast('Gagal membaca file CSV.');
+                } finally {
+                    event.target.value = '';
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        // ==================== REFRESH & STARTUP ====================
+        function refreshAll() {
+            const filtered = getFilteredTrades();
+            renderKPIs(filtered);
+            renderTable(filtered);
+            renderBreakdown(filtered);
+            if (activeMainView === 'summary') {
+                renderSummaryViz(filtered);
+            }
+        }
+
+        document.addEventListener('click', e => {
+            const container = document.getElementById('data-menu-container');
+            if (container && !container.contains(e.target)) {
+                closeDataMenu();
+            }
+        });
+
+        document.addEventListener('keydown', e => {
+            const tag = document.activeElement?.tagName;
+            const isTyping = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+            if (!isTyping && (e.key === 'n' || e.key === 'N')) {
+                e.preventDefault();
+                openTradeModal();
+            } else if (e.key === 'Escape') {
+                closeTradeModal();
+                closeCalcModal();
+                closeDataMenu();
+            }
+        });
+
+        // ==================== RISK PER TRADE & R:R CALCULATOR ====================
+        let calcInputMode = 'percent';
+        let calcPartialEnabled = false;
+        let lastCalcState = {
+            margin: 50,
+            leverage: 10,
+            entryPrice: 0,
+            slPrice: 0,
+            tpPrice: 0,
+            direction: 'Long'
+        };
+
+        function openCalcModal() {
+            const modal = document.getElementById('calc-modal');
+            const capInput = document.getElementById('calc-capital');
+            if (capInput && initialCapital > 0) {
+                capInput.value = initialCapital;
+            }
+            calculateRiskTool();
+            if (modal) modal.classList.remove('hidden');
+        }
+
+        function closeCalcModal() {
+            document.getElementById('calc-modal')?.classList.add('hidden');
+        }
+
+        function setCalcRiskPreset(val) {
+            const input = document.getElementById('calc-riskPercent');
+            if (input) input.value = val;
+            document.querySelectorAll('.calc-preset-risk').forEach(btn => {
+                const isSelected = parseFloat(btn.dataset.calcRisk) === val;
+                btn.className = isSelected
+                    ? 'calc-preset-risk px-2 py-0.5 text-[11px] font-mono rounded-md bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 border border-zinc-900 dark:border-zinc-100'
+                    : 'calc-preset-risk px-2 py-0.5 text-[11px] font-mono rounded-md border border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400';
+            });
+            calculateRiskTool();
+        }
+
+        function setCalcLevPreset(val) {
+            const input = document.getElementById('calc-leverage');
+            if (input) input.value = val;
+            document.querySelectorAll('.calc-preset-lev').forEach(btn => {
+                const isSelected = parseFloat(btn.dataset.calcLev) === val;
+                btn.className = isSelected
+                    ? 'calc-preset-lev px-1.5 py-0.5 text-[10px] font-mono rounded bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 border border-zinc-900 dark:border-zinc-100'
+                    : 'calc-preset-lev px-1.5 py-0.5 text-[10px] font-mono rounded border border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400';
+            });
+            calculateRiskTool();
+        }
+
+        function setCalcInputMode(mode) {
+            calcInputMode = mode === 'price' ? 'price' : 'percent';
+            const tabPct = document.getElementById('calc-tabPercent');
+            const tabPrice = document.getElementById('calc-tabPrice');
+            const panelPct = document.getElementById('calc-panelPercent');
+            const panelPrice = document.getElementById('calc-panelPrice');
+            const partPct = document.getElementById('calc-partialPercentField');
+            const partPrice = document.getElementById('calc-partialPriceField');
+
+            const activeCls = 'py-1 rounded-md bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 shadow-xs transition';
+            const inactiveCls = 'py-1 rounded-md text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200 transition';
+
+            if (calcInputMode === 'percent') {
+                tabPct.className = activeCls;
+                tabPrice.className = inactiveCls;
+                panelPct.classList.remove('hidden');
+                panelPrice.classList.add('hidden');
+                partPct.classList.remove('hidden');
+                partPrice.classList.add('hidden');
+            } else {
+                tabPrice.className = activeCls;
+                tabPct.className = inactiveCls;
+                panelPrice.classList.remove('hidden');
+                panelPct.classList.add('hidden');
+                partPrice.classList.remove('hidden');
+                partPct.classList.add('hidden');
+            }
+            calculateRiskTool();
+        }
+
+        function toggleCalcPartial() {
+            calcPartialEnabled = !calcPartialEnabled;
+            const btn = document.getElementById('calc-togglePartial');
+            const knob = document.getElementById('calc-togglePartialKnob');
+            const panel = document.getElementById('calc-partialPanel');
+            const breakdown = document.getElementById('calc-partialBreakdownBox');
+            const labelTpPct = document.getElementById('calc-labelTpPercent');
+            const labelTpPrice = document.getElementById('calc-labelTpPrice');
+
+            if (btn) {
+                btn.setAttribute('aria-checked', String(calcPartialEnabled));
+                btn.className = `relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ${
+                    calcPartialEnabled ? 'bg-zinc-900 dark:bg-zinc-100' : 'bg-zinc-200 dark:bg-zinc-800'
+                }`;
+            }
+            if (knob) {
+                knob.className = `pointer-events-none inline-block h-4 w-4 transform rounded-full shadow-xs transition duration-200 ${
+                    calcPartialEnabled
+                        ? 'translate-x-4 bg-white dark:bg-zinc-900'
+                        : 'translate-x-0 bg-white dark:bg-zinc-200'
+                }`;
+            }
+            if (panel) panel.classList.toggle('hidden', !calcPartialEnabled);
+            if (breakdown) breakdown.classList.toggle('hidden', !calcPartialEnabled);
+            if (labelTpPct) labelTpPct.textContent = calcPartialEnabled ? 'Jarak Take Profit 1 (TP1)' : 'Jarak Take Profit';
+            if (labelTpPrice) labelTpPrice.textContent = calcPartialEnabled ? 'Take Profit 1 (TP1)' : 'Take Profit';
+
+            calculateRiskTool();
+        }
+
+        function resetCalc() {
+            document.getElementById('calc-capital').value = initialCapital > 0 ? initialCapital : 1000;
+            setCalcRiskPreset(1);
+            setCalcLevPreset(10);
+            document.getElementById('calc-slPercent').value = 2;
+            document.getElementById('calc-tpPercent').value = 5;
+            document.getElementById('calc-entryPrice').value = '';
+            document.getElementById('calc-slPrice').value = '';
+            document.getElementById('calc-tpPrice').value = '';
+            document.getElementById('calc-tp1Allocation').value = 50;
+            document.getElementById('calc-tp2Percent').value = 8;
+            document.getElementById('calc-tp2Price').value = '';
+            setCalcInputMode('percent');
+            if (calcPartialEnabled) toggleCalcPartial();
+            calculateRiskTool();
+            showToast('Kalkulator di-reset.');
+        }
+
+        function copyCalcPosSize() {
+            const val = document.getElementById('calc-rawPosSize')?.value || '0';
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(val).then(() => {
+                    showToast(`Ukuran posisi $${val} disalin.`);
+                });
+            }
+        }
+
+        function copyCalcSummary() {
+            const posSize = document.getElementById('calc-resPosSize')?.textContent || '$0.00';
+            const riskUsd = document.getElementById('calc-resRiskUsd')?.textContent || '$0.00';
+            const margin = document.getElementById('calc-resMargin')?.textContent || '$0.00';
+            const rr = document.getElementById('calc-resRR')?.textContent || '1 : 0';
+            const profit = document.getElementById('calc-resProfitUsd')?.textContent || '+$0.00';
+            const summary = `Risk Calculator — Pos Size: ${posSize} | Risk: ${riskUsd} | Margin: ${margin} | R:R: ${rr} | Est. Profit: ${profit}`;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(summary).then(() => {
+                    showToast('Ringkasan kalkulasi disalin.');
+                });
+            }
+        }
+
+        function applyCalcToTradeModal() {
+            closeCalcModal();
+            openTradeModal();
+            const orderInput = document.getElementById('orderSize');
+            const levInput = document.getElementById('leverage');
+            if (orderInput && lastCalcState.margin > 0) {
+                orderInput.value = Number(lastCalcState.margin.toFixed(2));
+            }
+            if (levInput && lastCalcState.leverage > 0) {
+                levInput.value = lastCalcState.leverage;
+            }
+            if (calcInputMode === 'price' && lastCalcState.entryPrice > 0) {
+                document.getElementById('entryPrice').value = lastCalcState.entryPrice;
+                if (lastCalcState.slPrice > 0) document.getElementById('stopLoss').value = lastCalcState.slPrice;
+                if (lastCalcState.tpPrice > 0) document.getElementById('takeProfit').value = lastCalcState.tpPrice;
+                document.getElementById('direction').value = lastCalcState.direction;
+            }
+            updateLiveCalculations();
+            showToast('Parameter kalkulator diterapkan ke form trade.');
+        }
+
+        function calculateRiskTool() {
+            const capital = parseFloat(document.getElementById('calc-capital')?.value) || 0;
+            const riskPct = parseFloat(document.getElementById('calc-riskPercent')?.value) || 0;
+            const leverage = Math.max(1, parseFloat(document.getElementById('calc-leverage')?.value) || 1);
+            const tp1Alloc = parseFloat(document.getElementById('calc-tp1Allocation')?.value) || 50;
+            const tp2Alloc = 100 - tp1Alloc;
+
+            const alloc1Label = document.getElementById('calc-allocTp1Label');
+            const alloc2Label = document.getElementById('calc-allocTp2Label');
+            if (alloc1Label) alloc1Label.textContent = `${tp1Alloc}%`;
+            if (alloc2Label) alloc2Label.textContent = `${tp2Alloc}%`;
+
+            let slDec = 0;
+            let tp1Dec = 0;
+            let tp2Dec = 0;
+            let direction = 'Long';
+            let entryPrice = 0;
+            let slPrice = 0;
+            let tpPrice = 0;
+            let priceInvalid = false;
+
+            const dirBadge = document.getElementById('calc-directionBadge');
+            const priceErrEl = document.getElementById('calc-priceValidationError');
+
+            if (calcInputMode === 'percent') {
+                const slPct = parseFloat(document.getElementById('calc-slPercent')?.value) || 0;
+                const tp1Pct = parseFloat(document.getElementById('calc-tpPercent')?.value) || 0;
+                const tp2Pct = parseFloat(document.getElementById('calc-tp2Percent')?.value) || 0;
+                slDec = slPct / 100;
+                tp1Dec = tp1Pct / 100;
+                tp2Dec = tp2Pct / 100;
+                if (dirBadge) dirBadge.classList.add('hidden');
+                if (priceErrEl) priceErrEl.classList.add('hidden');
+            } else {
+                entryPrice = parseFloat(document.getElementById('calc-entryPrice')?.value) || 0;
+                slPrice = parseFloat(document.getElementById('calc-slPrice')?.value) || 0;
+                tpPrice = parseFloat(document.getElementById('calc-tpPrice')?.value) || 0;
+                const tp2Price = parseFloat(document.getElementById('calc-tp2Price')?.value) || 0;
+
+                if (entryPrice > 0 && slPrice > 0 && entryPrice !== slPrice) {
+                    direction = slPrice < entryPrice ? 'Long' : 'Short';
+                    if (dirBadge) {
+                        dirBadge.textContent = direction.toUpperCase();
+                        dirBadge.classList.remove('hidden');
+                    }
+                    slDec = Math.abs(entryPrice - slPrice) / entryPrice;
+
+                    if (tpPrice > 0) {
+                        const validDir = direction === 'Long' ? tpPrice > entryPrice : tpPrice < entryPrice;
+                        if (!validDir) {
+                            priceInvalid = true;
+                        } else {
+                            tp1Dec = Math.abs(tpPrice - entryPrice) / entryPrice;
+                        }
+                    }
+                    if (tp2Price > 0) {
+                        const validDir2 = direction === 'Long' ? tp2Price > entryPrice : tp2Price < entryPrice;
+                        if (validDir2) {
+                            tp2Dec = Math.abs(tp2Price - entryPrice) / entryPrice;
+                        }
+                    }
+                } else if (dirBadge) {
+                    dirBadge.classList.add('hidden');
+                }
+
+                if (priceErrEl) priceErrEl.classList.toggle('hidden', !priceInvalid);
+            }
+
+            // Update info konversi desimal
+            document.getElementById('calc-infoSlPct').textContent = `${(slDec * 100).toFixed(2)}%`;
+            document.getElementById('calc-infoSlDec').textContent = slDec.toFixed(4);
+            document.getElementById('calc-infoTpPct').textContent = `${(tp1Dec * 100).toFixed(2)}%`;
+            document.getElementById('calc-infoTpDec').textContent = tp1Dec.toFixed(4);
+
+            // Position Sizing
+            const riskUsd = capital * (riskPct / 100);
+            const posSize = slDec > 0 ? riskUsd / slDec : 0;
+            const margin = posSize / leverage;
+            const marginPctOfCap = capital > 0 ? (margin / capital) * 100 : 0;
+
+            document.getElementById('calc-resPosSize').textContent = formatCurrency(posSize);
+            document.getElementById('calc-rawPosSize').value = posSize.toFixed(2);
+            document.getElementById('calc-resRiskUsd').textContent = formatCurrency(riskUsd);
+            document.getElementById('calc-resMargin').textContent = formatCurrency(margin);
+            document.getElementById('calc-marginUsageBadge').textContent = `Margin: ${marginPctOfCap.toFixed(1)}% modal`;
+
+            // Risk / Reward & Partial TP
+            let totalProfitUsd = 0;
+            let effectiveRR = 0;
+
+            if (!calcPartialEnabled) {
+                effectiveRR = slDec > 0 ? tp1Dec / slDec : 0;
+                totalProfitUsd = posSize * tp1Dec;
+            } else {
+                const pos1 = posSize * (tp1Alloc / 100);
+                const pos2 = posSize * (tp2Alloc / 100);
+                const profit1 = pos1 * tp1Dec;
+                const profit2 = pos2 * tp2Dec;
+                totalProfitUsd = profit1 + profit2;
+                effectiveRR = riskUsd > 0 ? totalProfitUsd / riskUsd : 0;
+
+                const rr1 = slDec > 0 ? tp1Dec / slDec : 0;
+                const rr2 = slDec > 0 ? tp2Dec / slDec : 0;
+                const lossOnRemaining = riskUsd * (tp2Alloc / 100);
+                const netIfSlAfterTp1 = profit1 - lossOnRemaining;
+
+                document.getElementById('calc-bdTp1PctAlloc').textContent = `${tp1Alloc}%`;
+                document.getElementById('calc-bdTp1Size').textContent = formatCurrency(pos1);
+                document.getElementById('calc-bdTp1RR').textContent = `1 : ${rr1.toFixed(2)}`;
+                document.getElementById('calc-bdTp1Profit').textContent = formatCurrency(profit1, true);
+
+                document.getElementById('calc-bdTp2PctAlloc').textContent = `${tp2Alloc}%`;
+                document.getElementById('calc-bdTp2Size').textContent = formatCurrency(pos2);
+                document.getElementById('calc-bdTp2RR').textContent = `1 : ${rr2.toFixed(2)}`;
+                document.getElementById('calc-bdTp2Profit').textContent = formatCurrency(profit2, true);
+
+                const beNote = document.getElementById('calc-partialBeNote');
+                if (beNote) {
+                    const cls = netIfSlAfterTp1 >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400';
+                    beNote.innerHTML = `Jika kena SL setelah TP1: <strong class="${cls}">${formatCurrency(netIfSlAfterTp1, true)}</strong>`;
+                }
+            }
+
+            const minWinrate = effectiveRR > 0 ? (1 / (1 + effectiveRR)) * 100 : 0;
+            document.getElementById('calc-resRR').textContent = `1 : ${effectiveRR.toFixed(2)}`;
+            document.getElementById('calc-resProfitUsd').textContent = formatCurrency(totalProfitUsd, true);
+            document.getElementById('calc-resMinWinrate').textContent = `${minWinrate.toFixed(1)}%`;
+
+            // Quality Badge
+            const qualityBadge = document.getElementById('calc-rrQualityBadge');
+            if (qualityBadge) {
+                if (effectiveRR >= 2) {
+                    qualityBadge.textContent = 'Ideal (≥ 1:2)';
+                    qualityBadge.className = 'text-[11px] font-medium px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400';
+                } else if (effectiveRR >= 1) {
+                    qualityBadge.textContent = 'Moderat (1:1 – 1:2)';
+                    qualityBadge.className = 'text-[11px] font-medium px-2 py-0.5 rounded-full bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-400';
+                } else {
+                    qualityBadge.textContent = 'Kurang Ideal (< 1:1)';
+                    qualityBadge.className = 'text-[11px] font-medium px-2 py-0.5 rounded-full bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-400';
+                }
+            }
+
+            // Visual Bar
+            const totalUnits = 1 + Math.max(0, effectiveRR);
+            const riskBarPct = totalUnits > 0 ? (1 / totalUnits) * 100 : 50;
+            const rewardBarPct = 100 - riskBarPct;
+            document.getElementById('calc-barRiskLabel').textContent = `Risk: -${formatCurrency(riskUsd)} (1R)`;
+            document.getElementById('calc-barRewardLabel').textContent = `Reward: ${formatCurrency(totalProfitUsd, true)} (${effectiveRR.toFixed(2)}R)`;
+            document.getElementById('calc-barRisk').style.width = `${riskBarPct}%`;
+            document.getElementById('calc-barReward').style.width = `${rewardBarPct}%`;
+
+            // Peringatan
+            const warnMargin = margin > capital && capital > 0;
+            const warnHighRisk = riskPct > 5;
+            const anyWarn = warnMargin || warnHighRisk;
+
+            document.getElementById('calc-warningBox').classList.toggle('hidden', !anyWarn);
+            document.getElementById('calc-warnMargin').classList.toggle('hidden', !warnMargin);
+            document.getElementById('calc-warnHighRisk').classList.toggle('hidden', !warnHighRisk);
+
+            lastCalcState = {
+                margin,
+                leverage,
+                entryPrice,
+                slPrice,
+                tpPrice,
+                direction
+            };
+        }
+
+        window.addEventListener('resize', () => {
+            if (activeMainView === 'summary' && activeSummaryVizMode === 'equity') {
+                renderEquityChart(getFilteredTrades());
+            }
+        });
+
+        // Inisialisasi Aplikasi
+        initTheme();
+        loadInitialCapital();
+        loadTrades();
+        refreshAll();
+    </script>
+</body>
+</html>
